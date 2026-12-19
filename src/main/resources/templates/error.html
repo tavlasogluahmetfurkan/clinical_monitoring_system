@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Hata', ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${status == 404 ? 'Kayıt bulunamadı' : status == 403 ? 'Bu sayfaya yetkiniz yok' : status == 400 ? 'İstek anlaşılamadı' : 'Beklenmeyen bir hata oluştu'}">Hata</h1>
+  <p th:switch="${status}">
+    <span th:case="404">Aradığınız sayfa veya kayıt yok. Silinmiş ya da adresi yanlış yazılmış olabilir.</span>
+    <span th:case="403">Bu işlem için hesabınızın rolü yeterli değil.</span>
+    <span th:case="400">Gönderilen bilgilerden biri geçerli değil. Geri dönüp kontrol edin.</span>
+    <span th:case="*">İşlem tamamlanmadı. Geri dönüp yeniden deneyin; sürerse uygulama günlüğüne bakın.</span>
+  </p>
+  <p><a class="dugme" th:href="@{/}">Günlük çizelgeye dön</a></p>
+</main>
+</body>
+</html>

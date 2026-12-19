@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{duzen :: sayfa(${form.hastaId == null ? 'Hasta ekle' : 'Hastayı düzenle'}, ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${form.hastaId == null ? 'Hasta ekle' : 'Hastayı düzenle'}"></h1>
+  <form class="kayit" method="post" th:object="${form}" th:action="${form.hastaId == null} ? @{/hastalar} : @{/hastalar/{id}(id=${form.hastaId})}" novalidate>
+    <div th:replace="~{parca :: alan('Ad', 'ad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('Soyad', 'soyad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('T.C. kimlik no', 'tcNo', 'text')}"></div>
+    <div th:replace="~{parca :: alan('Doğum tarihi', 'dogumTarihi', 'date')}"></div>
+    <div class="alan"><label for="cinsiyet">Cinsiyet</label>
+      <select th:field="*{cinsiyet}" th:errorclass="hatali"><option value="">Seçin</option><option value="K">Kadın</option><option value="E">Erkek</option></select>
+      <small class="alan-hata" th:errors="*{cinsiyet}"></small></div>
+    <div class="alan"><label for="kanGrubu">Kan grubu</label>
+      <select th:field="*{kanGrubu}"><option value="">Bilinmiyor</option><option th:each="k : ${kanGruplari}" th:value="${k}" th:text="${k}"></option></select></div>
+    <div th:replace="~{parca :: alan('Telefon', 'telefon', 'tel')}"></div>
+    <div th:replace="~{parca :: alan('E-posta (isteğe bağlı)', 'eposta', 'email')}"></div>
+    <div class="alan"><label for="ilPlaka">İl</label>
+      <select th:field="*{ilPlaka}"><option value="">Seçin</option><option th:each="i : ${iller}" th:value="${i.id()}" th:text="${i.ad()}"></option></select></div>
+    <div th:replace="~{parca :: alan('Adres', 'adres', 'text')}"></div>
+    <fieldset class="tam"><legend>Alerjiler</legend>
+      <div class="secimler"><label th:each="a : ${alerjiler}"><input type="checkbox" name="alerjiler" th:value="${a.id()}" th:checked="${form.alerjiler != null and form.alerjiler.contains(a.id())}"> <span th:text="${a.ad()}"></span></label></div></fieldset>
+    <label class="kutucuk tam" th:if="${form.hastaId != null}"><input type="checkbox" th:field="*{aktif}"> Aktif hasta (işaret kalkarsa arşive taşınır)</label>
+    <div class="form-alt tam"><button class="dugme">Hastayı kaydet</button>
+      <a class="dugme ikincil" th:href="${form.hastaId == null} ? @{/hastalar} : @{/hastalar/{id}(id=${form.hastaId})}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

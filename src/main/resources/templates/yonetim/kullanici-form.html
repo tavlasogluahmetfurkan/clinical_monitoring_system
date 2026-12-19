@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.id == null ? 'Kullanıcı ekle' : 'Kullanıcıyı düzenle'}, ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${form.id == null ? 'Kullanıcı ekle' : 'Kullanıcıyı düzenle'}"></h1>
+  <form class="kayit" method="post" th:object="${form}" th:action="${form.id == null} ? @{/kullanicilar} : @{/kullanicilar/{id}(id=${form.id})}" novalidate>
+    <div th:replace="~{parca :: alan('Ad', 'ad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('Soyad', 'soyad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('E-posta (isteğe bağlı)', 'eposta', 'email')}"></div>
+    <div class="alan"><label for="rol">Rol</label><select th:field="*{rol}"><option value="SEKRETER">Sekreter</option><option value="ADMIN">Yönetici</option></select></div>
+    <div th:replace="~{parca :: alan('Kullanıcı adı', 'kullaniciAdi', 'text')}"></div>
+    <div th:replace="~{parca :: alan(${form.id == null ? 'İlk şifre' : 'Yeni şifre (boş bırakılırsa değişmez)'}, 'sifre', 'password')}"></div>
+    <label class="kutucuk tam" th:if="${form.id != null}"><input type="checkbox" th:field="*{aktif}"> Hesap açık</label>
+    <div class="form-alt tam"><button class="dugme">Kullanıcıyı kaydet</button><a class="dugme ikincil" th:href="@{/kullanicilar}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

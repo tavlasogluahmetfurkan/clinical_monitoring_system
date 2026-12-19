@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{duzen :: sayfa(${h.tamAd()}, ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1 th:text="${h.tamAd()}"></h1>
+      <p class="ozet"><span th:text="${h.yas()} + ' yaşında, ' + ${#strings.toLowerCase(@bicim.etiket(h.cinsiyet()))}"></span><span th:unless="${h.aktif()}">, arşivde</span></p></div>
+    <div class="ust-islem" sec:authorize="hasAnyRole('ADMIN','SEKRETER')">
+      <a class="dugme" th:if="${h.aktif()}" th:href="@{/randevular/yeni(hasta=${h.hastaId()})}">Randevu ver</a>
+      <a class="dugme ikincil" th:href="@{/hastalar/{id}/duzenle(id=${h.hastaId()})}">Düzenle</a>
+      <form th:if="${h.aktif()}" th:action="@{/hastalar/{id}/sil(id=${h.hastaId()})}" method="post" data-onay="Hasta silinsin mi? Geçmiş kaydı varsa silinmez, arşive taşınır."><button class="dugme tehlike">Sil</button></form>
+    </div>
+  </div>
+  <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+  <dl class="kunye">
+    <div><dt>T.C. kimlik no</dt><dd th:text="${h.tcNo()}"></dd></div>
+    <div><dt>Doğum tarihi</dt><dd th:text="${@bicim.tarih(h.dogumTarihi())}"></dd></div>
+    <div><dt>Kan grubu</dt><dd th:text="${h.kanGrubu()} ?: 'Bilinmiyor'"></dd></div>
+    <div><dt>Telefon</dt><dd th:text="${h.telefon()}"></dd></div>
+    <div><dt>E-posta</dt><dd th:text="${h.eposta()} ?: 'Girilmemiş'"></dd></div>
+    <div><dt>Adres</dt><dd th:text="${#strings.defaultString(h.adres(), '')} + ' ' + ${#strings.defaultString(h.il(), '')}"></dd></div>
+    <div sec:authorize="hasAnyRole('ADMIN','SEKRETER')"><dt>Borç</dt><dd th:text="${@bicim.para(h.borc())}"></dd></div>
+  </dl>
+
+  <section class="bolum" th:if="${tedaviler != null}">
+    <h2>Tedavi geçmişi</h2>
+    <p class="bos" th:if="${#lists.isEmpty(tedaviler)}">Henüz tedavi kaydı yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(tedaviler)}"><table>
+      <thead><tr><th>Tarih</th><th>Tanı</th><th>Doktor</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${tedaviler}"><td th:text="${@bicim.tarih(t.tarih())}"></td><td th:text="${t.tani()}"></td><td th:text="${t.doktor()}"></td>
+        <td class="islem"><a th:href="@{/tedaviler/{id}(id=${t.tedaviId()})}">Aç</a></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="bolum">
+    <h2>Randevular</h2>
+    <p class="bos" th:if="${#lists.isEmpty(randevular)}">Hiç randevusu yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(randevular)}"><table>
+      <thead><tr><th>Tarih ve saat</th><th>Doktor</th><th>Branş</th><th>Durum</th></tr></thead>
+      <tbody><tr th:each="r : ${randevular}"><td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.doktor()}"></td><td th:text="${r.brans()}"></td>
+        <td><span th:replace="~{parca :: durum(${r.durum()})}"></span></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="bolum" th:if="${faturalar != null}">
+    <h2>Faturalar</h2>
+    <p class="bos" th:if="${#lists.isEmpty(faturalar)}">Faturası yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(faturalar)}"><table>
+      <thead><tr><th>Tarih</th><th>Vade</th><th>Durum</th><th class="sayi">Toplam</th><th class="sayi">Kalan</th><th></th></tr></thead>
+      <tbody><tr th:each="f : ${faturalar}"><td th:text="${@bicim.tarih(f.tarih())}"></td><td th:text="${@bicim.tarih(f.vade())}"></td>
+        <td><span th:replace="~{parca :: durum(${f.durum()})}"></span></td><td class="sayi" th:text="${@bicim.para(f.toplam())}"></td><td class="sayi" th:text="${@bicim.para(f.kalan())}"></td>
+        <td class="islem"><a th:href="@{/faturalar/{id}(id=${f.faturaId()})}">Aç</a></td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

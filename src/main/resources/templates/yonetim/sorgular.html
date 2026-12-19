@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Sorgular', ~{::main})}">
+<body>
+<main>
+  <div><h1>Sorgular</h1><p class="ozet">Bir sorgu seçin, sonucu aşağıda açılır.</p></div>
+  <ul class="sorgu-listesi"><li th:each="s : ${sorgular}"><a th:href="@{/sorgular(sec=${s.name()})}" th:aria-current="${s == sec ? 'true' : null}"><strong th:text="${s.baslik}"></strong><span th:text="${s.aciklama}"></span></a></li></ul>
+  <section class="bolum" th:if="${sec != null}">
+    <h2 th:text="${sec.baslik}"></h2>
+    <form class="suzgec" method="get" th:action="@{/sorgular}" th:if="${sec.tarihli or sec.metinli}"><input type="hidden" name="sec" th:value="${sec.name()}">
+      <th:block th:if="${sec.tarihli}"><div class="alan"><label for="bas">Başlangıç</label><input id="bas" name="bas" type="date" th:value="${bas}"></div><div class="alan"><label for="bit">Bitiş</label><input id="bit" name="bit" type="date" th:value="${bit}"></div></th:block>
+      <div class="alan genis" th:if="${sec.metinli}"><label for="metin">İlaç adı</label><input id="metin" name="metin" type="search" th:value="${metin}"></div>
+      <button class="dugme ikincil">Sorguyu çalıştır</button></form>
+    <p class="bos" th:if="${#lists.isEmpty(satirlar)}">Sorgu hiç kayıt döndürmedi.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(satirlar)}"><table>
+      <thead><tr><th th:each="k : ${satirlar[0].entrySet()}" th:text="${k.key}" th:class="${@bicim.sayiMi(k.value)} ? 'sayi'"></th></tr></thead>
+      <tbody><tr th:each="s : ${satirlar}"><td th:each="k : ${s.entrySet()}" th:text="${@bicim.hucre(k.value)}" th:class="${@bicim.sayiMi(k.value)} ? 'sayi'"></td></tr></tbody>
+    </table></div>
+    <details><summary>Çalışan SQL'i göster</summary><pre th:text="${sec.sql}"></pre></details>
+  </section>
+</main>
+</body>
+</html>

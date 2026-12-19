@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Faturalar', ~{::main})}">
+<body>
+<main>
+  <h1>Faturalar</h1>
+  <form class="suzgec" method="get" th:action="@{/faturalar}">
+    <div class="alan genis"><label for="q">Hasta adı</label><input id="q" name="q" type="search" th:value="${q}"></div>
+    <div class="alan"><label for="durum">Durum</label><select id="durum" name="durum"><option value="">Hepsi</option><option value="ACIK" th:selected="${durum == 'ACIK'}">Borcu kalanlar</option>
+      <option th:each="s : ${ {'GECIKTI','BEKLIYOR','KISMI','ODENDI','BOS'} }" th:value="${s}" th:text="${@bicim.etiket(s)}" th:selected="${s == durum}"></option></select></div>
+    <button class="dugme ikincil">Listele</button>
+  </form>
+  <p class="bos" th:if="${#lists.isEmpty(sayfa.icerik())}">Bu süzgeçlere uyan fatura yok. Faturalar, doktor tedaviyi kaydedince kendiliğinden açılır.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(sayfa.icerik())}"><table>
+    <thead><tr><th>No</th><th>Hasta</th><th>Doktor</th><th>Tarih</th><th>Vade</th><th>Durum</th><th class="sayi">Toplam</th><th class="sayi">Kalan</th></tr></thead>
+    <tbody><tr th:each="f : ${sayfa.icerik()}"><td th:text="${f.faturaId()}"></td><td><a th:href="@{/faturalar/{id}(id=${f.faturaId()})}" th:text="${f.hasta()}"></a></td><td th:text="${f.doktor()}"></td>
+      <td th:text="${@bicim.tarih(f.tarih())}"></td><td th:text="${@bicim.tarih(f.vade())}"></td><td><span th:replace="~{parca :: durum(${f.durum()})}"></span></td>
+      <td class="sayi" th:text="${@bicim.para(f.toplam())}"></td><td class="sayi" th:text="${@bicim.para(f.kalan())}"></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{parca :: gezinme(${sayfa}, @{/faturalar(q=${q},durum=${durum})} + '&')}"></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{duzen :: sayfa('Hastalar', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <h1 th:text="${arsiv} ? 'Arşivdeki hastalar' : 'Hastalar'">Hastalar</h1>
+    <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/hastalar/yeni}">Hasta ekle</a>
+  </div>
+  <form class="suzgec" method="get" th:action="@{/hastalar}">
+    <div class="alan genis"><label for="q">Ad, T.C. kimlik no veya telefon</label><input id="q" name="q" type="search" th:value="${q}"></div>
+    <label class="kutucuk"><input type="checkbox" name="arsiv" value="true" th:checked="${arsiv}"> Arşivde ara</label>
+    <button class="dugme ikincil">Ara</button>
+  </form>
+  <p class="bos" th:if="${#lists.isEmpty(sayfa.icerik())}">Eşleşen hasta yok. Aramayı kısaltın veya yeni hasta ekleyin.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(sayfa.icerik())}"><table>
+    <thead><tr><th>Hasta</th><th>T.C. kimlik no</th><th>Yaş</th><th>Telefon</th><th>İl</th><th class="sayi" sec:authorize="hasAnyRole('ADMIN','SEKRETER')">Borç</th></tr></thead>
+    <tbody><tr th:each="h : ${sayfa.icerik()}">
+      <td><a th:href="@{/hastalar/{id}(id=${h.hastaId()})}" th:text="${h.tamAd()}"></a></td>
+      <td th:text="${@bicim.tcMaskeli(h.tcNo())}"></td><td th:text="${h.yas()}"></td><td th:text="${h.telefon()}"></td><td th:text="${h.il()}"></td>
+      <td class="sayi" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:text="${h.borc().signum() > 0 ? @bicim.para(h.borc()) : 'Yok'}"></td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{parca :: gezinme(${sayfa}, @{/hastalar(q=${q},arsiv=${arsiv})} + '&')}"></nav>
+</main>
+</body>
+</html>

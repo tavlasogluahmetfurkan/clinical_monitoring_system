@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tedaviyi kaydet', ~{::main})}">
+<body>
+<main>
+  <div class="ust"><div><h1 th:text="${h.tamAd()}"></h1>
+    <p class="ozet" th:text="${h.yas()} + ' yaşında, ' + ${#strings.toLowerCase(@bicim.etiket(h.cinsiyet()))} + ', kan grubu ' + (${h.kanGrubu()} ?: 'bilinmiyor') + '. Randevu ' + ${@bicim.tarihSaat(r.baslangic())}"></p></div>
+    <form method="post" th:action="@{/randevular/{id}/durum(id=${r.randevuId()})}"><input type="hidden" name="durum" value="GELMEDI"><button class="dugme ikincil">Hasta gelmedi</button></form></div>
+  <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+  <div class="iki">
+    <form class="kayit" method="post" th:object="${form}" th:action="@{/tedaviler}" novalidate>
+      <input type="hidden" name="randevuId" th:value="${r.randevuId()}">
+      <p class="tam" th:if="${r.sikayet()}"><strong>Şikayeti:</strong> <span th:text="${r.sikayet()}"></span></p>
+      <div class="alan tam"><label for="tani">Tanı</label><input th:field="*{tani}" maxlength="250" th:errorclass="hatali"><small class="alan-hata" th:errors="*{tani}"></small></div>
+      <div class="alan tam"><label for="notlar">Notlar</label><textarea th:field="*{notlar}" rows="6"></textarea><small class="alan-hata" th:errors="*{notlar}"></small></div>
+      <div class="form-alt tam"><button class="dugme">Tedaviyi kaydet</button><a class="dugme ikincil" th:href="@{/}">Vazgeç</a></div>
+    </form>
+    <section class="bolum"><h2>Önceki tedaviler</h2>
+      <p class="bos" th:if="${#lists.isEmpty(gecmis)}">İlk muayenesi.</p>
+      <table th:unless="${#lists.isEmpty(gecmis)}"><tbody><tr th:each="g : ${gecmis}"><td th:text="${@bicim.tarih(g.tarih())}"></td>
+        <td><a th:href="@{/tedaviler/{id}(id=${g.tedaviId()})}" th:text="${g.tani()}"></a><br><small th:text="${g.doktor()}"></small></td></tr></tbody></table></section>
+  </div>
+</main>
+</body>
+</html>

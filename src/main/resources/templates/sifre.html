@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Şifre değiştir', ~{::main})}">
+<body>
+<main class="dar">
+  <h1>Şifre değiştir</h1>
+  <form th:action="@{/sifre}" method="post">
+    <div class="alan"><label for="eski">Şu anki şifre</label><input id="eski" name="eski" type="password" autocomplete="current-password" required></div>
+    <div class="alan"><label for="yeni">Yeni şifre</label><input id="yeni" name="yeni" type="password" autocomplete="new-password" minlength="8" maxlength="72" required><small>En az 8 karakter</small></div>
+    <div class="alan"><label for="tekrar">Yeni şifre (tekrar)</label><input id="tekrar" name="tekrar" type="password" autocomplete="new-password" required></div>
+    <button class="dugme">Şifreyi değiştir</button>
+  </form>
+</main>
+</body>
+</html>

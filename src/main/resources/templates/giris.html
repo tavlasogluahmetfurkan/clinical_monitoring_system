@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş | Klinik</title>
+  <link rel="stylesheet" th:href="@{/css/klinik.css}">
+</head>
+<body class="giris">
+<main>
+  <h1>Klinik</h1>
+  <p>Randevu, tedavi ve ödeme takibi</p>
+  <p class="bildirim kotu" role="alert" th:if="${param.hata}">Kullanıcı adı veya şifre yanlış ya da hesap kapalı.</p>
+  <p class="bildirim iyi" role="status" th:if="${param.cikis}">Çıkış yaptınız.</p>
+  <form th:action="@{/giris}" method="post">
+    <div class="alan"><label for="kullaniciAdi">Kullanıcı adı</label>
+      <input id="kullaniciAdi" name="kullaniciAdi" autocomplete="username" autocapitalize="none" required autofocus></div>
+    <div class="alan"><label for="sifre">Şifre</label>
+      <input id="sifre" name="sifre" type="password" autocomplete="current-password" required></div>
+    <button class="dugme">Giriş yap</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('İşlem günlüğü', ~{::main})}">
+<body>
+<main>
+  <div><h1>İşlem günlüğü</h1><p class="ozet">Kayıtları veritabanındaki trigger'lar tutar; uygulamadan değiştirilemez.</p></div>
+  <form class="suzgec" method="get" th:action="@{/gunluk}"><div class="alan"><label for="tablo">Tablo</label><select id="tablo" name="tablo"><option value="">Hepsi</option><option th:each="x : ${tablolar}" th:value="${x}" th:text="${x}" th:selected="${x == tablo}"></option></select></div><button class="dugme ikincil">Listele</button></form>
+  <p class="bos" th:if="${#lists.isEmpty(sayfa.icerik())}">Henüz kayıt yok. Bir hasta eklediğinizde veya randevu verdiğinizde burada görünür.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(sayfa.icerik())}"><table>
+    <thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Tablo</th><th>Kayıt no</th><th>Değişen alanlar</th></tr></thead>
+    <tbody><tr th:each="g : ${sayfa.icerik()}"><td th:text="${@bicim.tarihSaat(g.zaman())}"></td><td th:text="${g.kullaniciAdi()} ?: 'sistem'"></td><td><span th:replace="~{parca :: durum(${g.islem()})}"></span></td><td th:text="${g.tablo()}"></td><td th:text="${g.kayitId()}"></td>
+      <td><details th:if="${g.islem() != 'GUNCELLEME'}"><summary>Göster</summary><div class="ayrinti" th:text="${g.ayrinti()}"></div></details><div class="ayrinti" th:if="${g.islem() == 'GUNCELLEME'}" th:text="${g.ayrinti()} ?: 'Gizli alan (şifre)'"></div></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{parca :: gezinme(${sayfa}, @{/gunluk(tablo=${tablo})} + '&')}"></nav>
+</main>
+</body>
+</html>

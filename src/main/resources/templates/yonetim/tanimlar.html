@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tanımlar', ~{::main})}">
+<body>
+<main>
+  <div><h1>Tanımlar</h1><p class="ozet">Formlardaki açılır listelerin içeriği. Kullanılan bir kayıt silinemez.</p></div>
+  <div class="tanim-izgara">
+    <section class="bolum" th:each="t : ${tanimlar}"><h2 th:text="${t.key.baslik}"></h2>
+      <form class="satir-form" method="post" th:action="@{/tanimlar/{t}(t=${t.key.name()})}"><div class="alan"><label th:for="'ad-' + ${t.key.name()}">Yeni kayıt</label><input th:id="'ad-' + ${t.key.name()}" name="ad" maxlength="80" required></div><button class="dugme ikincil">Ekle</button></form>
+      <table><tbody><tr th:each="k : ${t.value}"><td th:text="${k.ad()}"></td><td class="islem"><form method="post" th:action="@{/tanimlar/{t}/{id}/sil(t=${t.key.name()},id=${k.id()})}" data-onay="Kayıt silinsin mi?"><button class="baglanti tehlike">Sil</button></form></td></tr></tbody></table>
+    </section>
+  </div>
+</main>
+</body>
+</html>

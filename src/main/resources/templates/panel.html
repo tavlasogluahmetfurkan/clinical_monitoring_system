@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{duzen :: sayfa('Günlük çizelge', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div>
+      <h1 th:text="${@bicim.uzunTarih(gun)}">Gün</h1>
+      <p class="ozet" th:if="${toplam > 0}">
+        <span th:text="${toplam} + ' randevu'"></span><span th:if="${sayilar['TAMAMLANDI']}" th:text="', ' + ${sayilar['TAMAMLANDI']} + ' tamamlandı'"></span><span th:if="${sayilar['PLANLANDI']}" th:text="', ' + ${sayilar['PLANLANDI']} + ' bekliyor'"></span><span th:if="${sayilar['GELMEDI']}" th:text="', ' + ${sayilar['GELMEDI']} + ' gelmedi'"></span><span th:if="${sayilar['IPTAL']}" th:text="', ' + ${sayilar['IPTAL']} + ' iptal (çizelgede gösterilmez)'"></span>
+      </p>
+      <p class="ozet" th:if="${toplam == 0}">Bu gün için randevu yok.</p>
+    </div>
+    <div class="ust-islem">
+      <form th:action="@{/}" method="get" class="gun-sec">
+        <a class="dugme ikincil" th:href="@{/(tarih=${gun.minusDays(1)})}" aria-label="Önceki gün">‹</a>
+        <input type="date" name="tarih" th:value="${gun}" aria-label="Tarih" data-otomatik>
+        <a class="dugme ikincil" th:href="@{/(tarih=${gun.plusDays(1)})}" aria-label="Sonraki gün">›</a>
+        <a class="dugme ikincil" th:unless="${bugunMu}" th:href="@{/}">Bugün</a>
+      </form>
+      <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/randevular/yeni(tarih=${gun})}">Randevu ver</a>
+    </div>
+  </div>
+
+  <div class="kaydir" tabindex="0" role="region" aria-label="Randevu çizelgesi">
+    <div class="cizelge" th:style="'--sutun:' + ${#lists.size(sutunlar)}">
+      <div class="saatler" aria-hidden="true">
+        <span th:each="s : ${#numbers.sequence(9, 18)}" th:style="'--dk:' + ${(s - 9) * 60}" th:text="${#numbers.formatInteger(s, 2)} + ':00'"></span>
+      </div>
+      <section class="sutun" th:each="d : ${sutunlar}">
+        <h2><span th:text="${d.tamAd()}"></span><small th:text="${d.brans()} + (${d.oda()} ? ', oda ' + ${d.oda()} : '')"></small></h2>
+        <div class="serit">
+          <i class="simdi" th:if="${simdi != null}" th:style="'--dk:' + ${simdi}"></i>
+          <a th:each="k : ${kutular[d.doktorId()]}" class="kutu" th:classappend="${@bicim.ton(k.r().durum())}"
+             th:style="'--dk:' + ${k.bas()} + ';--sure:' + ${k.sure()}"
+             th:href="${oturum.doktorMu() ? (k.r().tedaviId() != null ? '/tedaviler/' + k.r().tedaviId() : (k.r().planlandi() ? '/tedaviler/yeni?randevu=' + k.r().randevuId() : '/hastalar/' + k.r().hastaId())) : (k.r().planlandi() ? '/randevular/' + k.r().randevuId() + '/duzenle' : '/hastalar/' + k.r().hastaId())}"
+             th:title="${@bicim.saat(k.r().baslangic())} + '-' + ${@bicim.saat(k.r().bitis())} + ' ' + ${k.r().hasta()} + ', ' + ${@bicim.etiket(k.r().durum())}">
+            <b th:text="${@bicim.saat(k.r().baslangic())}"></b> <span th:text="${k.r().hasta()}"></span>
+            <em th:text="${@bicim.etiket(k.r().durum())}"></em>
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section th:if="${!#lists.isEmpty(eksikler)}" class="bolum">
+    <h2>Tedavisi kaydedilmemiş randevular</h2>
+    <div class="kaydir"><table>
+      <thead><tr><th>Tarih ve saat</th><th>Hasta</th><th>Şikayet</th><th></th></tr></thead>
+      <tbody><tr th:each="r : ${eksikler}"><td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.hasta()}"></td><td th:text="${r.sikayet()}"></td>
+        <td class="islem"><a th:href="@{/tedaviler/yeni(randevu=${r.randevuId()})}">Tedaviyi kaydet</a></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section th:if="${gecikenler != null}" class="bolum">
+    <div class="ust">
+      <h2>Vadesi geçen faturalar</h2>
+      <p th:if="${!#lists.isEmpty(gecikenler)}">Toplam <strong th:text="${@bicim.para(gecikenToplam)}"></strong>, <a th:href="@{/faturalar(durum=GECIKTI)}">hepsini gör</a></p>
+    </div>
+    <p class="bos" th:if="${#lists.isEmpty(gecikenler)}">Vadesi geçen fatura yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(gecikenler)}"><table>
+      <thead><tr><th>Hasta</th><th>Telefon</th><th>Vade</th><th class="sayi">Kalan borç</th><th></th></tr></thead>
+      <tbody><tr th:each="f : ${gecikenler}">
+        <td th:text="${f.hasta()}"></td><td th:text="${f.hastaTelefon()}"></td><td th:text="${@bicim.tarih(f.vade())}"></td>
+        <td class="sayi" th:text="${@bicim.para(f.kalan())}"></td><td class="islem"><a th:href="@{/faturalar/{id}(id=${f.faturaId()})}">Ödeme al</a></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{duzen :: sayfa('Randevular', ~{::main})}">
+<body>
+<main>
+  <div class="ust"><h1>Randevular</h1>
+    <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/randevular/yeni}">Randevu ver</a></div>
+  <form class="suzgec" method="get" th:action="@{/randevular}">
+    <div class="alan"><label for="bas">Başlangıç</label><input id="bas" name="bas" type="date" th:value="${bas}"></div>
+    <div class="alan"><label for="bit">Bitiş</label><input id="bit" name="bit" type="date" th:value="${bit}"></div>
+    <div class="alan" sec:authorize="hasAnyRole('ADMIN','SEKRETER')"><label for="doktorId">Doktor</label>
+      <select id="doktorId" name="doktorId"><option value="">Hepsi</option><option th:each="d : ${doktorlar}" th:value="${d.doktorId()}" th:text="${d.tamAd()}" th:selected="${d.doktorId() == doktorId}"></option></select></div>
+    <div class="alan"><label for="durum">Durum</label>
+      <select id="durum" name="durum"><option value="">Hepsi</option><option th:each="s : ${ {'PLANLANDI','TAMAMLANDI','GELMEDI','IPTAL'} }" th:value="${s}" th:text="${@bicim.etiket(s)}" th:selected="${s == durum}"></option></select></div>
+    <button class="dugme ikincil">Listele</button>
+  </form>
+  <p class="bos" th:if="${#lists.isEmpty(sayfa.icerik())}">Bu süzgeçlere uyan randevu yok. Tarih aralığını genişletin.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(sayfa.icerik())}"><table>
+    <thead><tr><th>Tarih ve saat</th><th>Hasta</th><th>Doktor</th><th>Şikayet</th><th>Durum</th><th></th></tr></thead>
+    <tbody><tr th:each="r : ${sayfa.icerik()}">
+      <td th:text="${@bicim.tarihSaat(r.baslangic())}"></td>
+      <td><a th:href="@{/hastalar/{id}(id=${r.hastaId()})}" th:text="${r.hasta()}"></a></td>
+      <td th:text="${r.doktor()}"></td><td th:text="${r.sikayet()}"></td>
+      <td><span th:replace="~{parca :: durum(${r.durum()})}"></span></td>
+      <td class="islem">
+        <a th:if="${oturum.doktorMu() and r.planlandi()}" th:href="@{/tedaviler/yeni(randevu=${r.randevuId()})}">Tedaviyi kaydet</a>
+        <a th:if="${!oturum.doktorMu() and r.planlandi()}" th:href="@{/randevular/{id}/duzenle(id=${r.randevuId()})}">Düzenle</a>
+        <a th:if="${r.tedaviId() != null and oturum.rol != 'SEKRETER'}" th:href="@{/tedaviler/{id}(id=${r.tedaviId()})}">Tedavi</a>
+        <form th:if="${r.planlandi()}" method="post" th:action="@{/randevular/{id}/durum(id=${r.randevuId()})}" data-onay="Randevu iptal edilsin mi?"><input type="hidden" name="durum" value="IPTAL"><button class="baglanti tehlike">İptal et</button></form>
+        <form th:if="${r.durum() == 'IPTAL' or r.durum() == 'GELMEDI'}" method="post" th:action="@{/randevular/{id}/durum(id=${r.randevuId()})}"><input type="hidden" name="durum" value="PLANLANDI"><button class="baglanti">Geri al</button></form>
+      </td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{parca :: gezinme(${sayfa}, @{/randevular(bas=${bas},bit=${bit},doktorId=${doktorId},durum=${durum})} + '&')}"></nav>
+</main>
+</body>
+</html>

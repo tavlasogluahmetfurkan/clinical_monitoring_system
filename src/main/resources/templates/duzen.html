@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="sayfa(baslik, icerik)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${baslik} + ' | Klinik'">Klinik</title>
+  <link rel="stylesheet" th:href="@{/css/klinik.css}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5a43'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
+  <script th:src="@{/js/klinik.js}" defer></script>
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<div class="cerceve">
+  <header class="yan">
+    <a class="marka" th:href="@{/}">Klinik</a>
+    <nav aria-label="Ana menü">
+      <a th:href="@{/}" th:aria-current="${yol == '/' ? 'page' : null}">Günlük çizelge</a>
+      <a th:href="@{/randevular}" th:aria-current="${#strings.startsWith(yol, '/randevular') ? 'page' : null}">Randevular</a>
+      <a th:href="@{/hastalar}" th:aria-current="${#strings.startsWith(yol, '/hastalar') ? 'page' : null}">Hastalar</a>
+      <a sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/faturalar}" th:aria-current="${#strings.startsWith(yol, '/faturalar') ? 'page' : null}">Faturalar</a>
+      <th:block sec:authorize="hasRole('ADMIN')">
+        <span class="menu-ayrac" role="separator"></span>
+        <a th:href="@{/raporlar}" th:aria-current="${yol == '/raporlar' ? 'page' : null}">Raporlar</a>
+        <a th:href="@{/sorgular}" th:aria-current="${yol == '/sorgular' ? 'page' : null}">Sorgular</a>
+        <a th:href="@{/doktorlar}" th:aria-current="${#strings.startsWith(yol, '/doktorlar') ? 'page' : null}">Doktorlar</a>
+        <a th:href="@{/islemler}" th:aria-current="${#strings.startsWith(yol, '/islemler') ? 'page' : null}">Fiyat listesi</a>
+        <a th:href="@{/tanimlar}" th:aria-current="${yol == '/tanimlar' ? 'page' : null}">Tanımlar</a>
+        <a th:href="@{/kullanicilar}" th:aria-current="${#strings.startsWith(yol, '/kullanicilar') ? 'page' : null}">Kullanıcılar</a>
+        <a th:href="@{/gunluk}" th:aria-current="${yol == '/gunluk' ? 'page' : null}">İşlem günlüğü</a>
+      </th:block>
+    </nav>
+    <div class="kimlik" sec:authorize="isAuthenticated()">
+      <strong sec:authentication="principal.adSoyad">Ad Soyad</strong>
+      <span sec:authentication="principal.rolAdi">Rol</span>
+      <div class="kimlik-islem">
+        <a th:href="@{/sifre}">Şifre değiştir</a>
+        <form th:action="@{/cikis}" method="post"><button class="baglanti">Çıkış yap</button></form>
+      </div>
+    </div>
+  </header>
+  <div class="govde" id="icerik">
+    <p class="bildirim iyi" role="status" th:if="${mesaj}" th:text="${mesaj}"></p>
+    <p class="bildirim kotu" role="alert" th:if="${hata}" th:text="${hata}"></p>
+    <main th:replace="${icerik}"></main>
+  </div>
+</div>
+</body>
+</html>

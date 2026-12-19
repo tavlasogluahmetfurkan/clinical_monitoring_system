@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.id == null ? 'İşlem ekle' : 'İşlemi düzenle'}, ~{::main})}">
+<body>
+<main class="dar">
+  <h1 th:text="${form.id == null ? 'İşlem ekle' : 'İşlemi düzenle'}"></h1>
+  <form method="post" th:object="${form}" th:action="${form.id == null} ? @{/islemler} : @{/islemler/{id}(id=${form.id})}" novalidate>
+    <div th:replace="~{parca :: alan('İşlem adı', 'ad', 'text')}"></div>
+    <div class="alan"><label for="bransId">Branş</label><select th:field="*{bransId}"><option value="">Tüm branşlar</option><option th:each="b : ${branslar}" th:value="${b.id()}" th:text="${b.ad()}"></option></select></div>
+    <div class="alan"><label for="ucret">Ücret (₺)</label><input type="number" step="0.01" min="0.01" th:field="*{ucret}" th:errorclass="hatali"><small class="alan-hata" th:errors="*{ucret}"></small></div>
+    <label class="kutucuk" th:if="${form.id != null}"><input type="checkbox" th:field="*{aktif}"> Kullanımda</label>
+    <div class="form-alt"><button class="dugme">İşlemi kaydet</button><a class="dugme ikincil" th:href="@{/islemler}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

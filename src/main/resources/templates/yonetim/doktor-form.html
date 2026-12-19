@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.id == null ? 'Doktor ekle' : 'Doktoru düzenle'}, ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${form.id == null ? 'Doktor ekle' : 'Doktoru düzenle'}"></h1>
+  <form class="kayit" method="post" th:object="${form}" th:action="${form.id == null} ? @{/doktorlar} : @{/doktorlar/{id}(id=${form.id})}" novalidate>
+    <div class="alan"><label for="unvan">Unvan</label><select th:field="*{unvan}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="u : ${unvanlar}" th:value="${u}" th:text="${u}"></option></select><small class="alan-hata" th:errors="*{unvan}"></small></div>
+    <div class="alan"><label for="bransId">Branş</label><select th:field="*{bransId}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="b : ${branslar}" th:value="${b.id()}" th:text="${b.ad()}"></option></select><small class="alan-hata" th:errors="*{bransId}"></small></div>
+    <div th:replace="~{parca :: alan('Ad', 'ad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('Soyad', 'soyad', 'text')}"></div>
+    <div th:replace="~{parca :: alan('Telefon (isteğe bağlı)', 'telefon', 'tel')}"></div>
+    <div th:replace="~{parca :: alan('Oda (isteğe bağlı)', 'oda', 'text')}"></div>
+    <div class="tam" th:replace="~{parca :: alan('E-posta (isteğe bağlı)', 'eposta', 'email')}"></div>
+    <div th:replace="~{parca :: alan('Kullanıcı adı', 'kullaniciAdi', 'text')}"></div>
+    <div th:replace="~{parca :: alan(${form.id == null ? 'İlk şifre' : 'Yeni şifre (boş bırakılırsa değişmez)'}, 'sifre', 'password')}"></div>
+    <label class="kutucuk tam" th:if="${form.id != null}"><input type="checkbox" th:field="*{aktif}"> Hesap açık, randevu kabul ediyor</label>
+    <div class="form-alt tam"><button class="dugme">Doktoru kaydet</button><a class="dugme ikincil" th:href="@{/doktorlar}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

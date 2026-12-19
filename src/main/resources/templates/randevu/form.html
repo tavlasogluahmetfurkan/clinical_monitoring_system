@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.randevuId == null ? 'Randevu ver' : 'Randevuyu düzenle'}, ~{::main})}">
+<body>
+<main>
+  <h1 th:text="${form.randevuId == null ? 'Randevu ver' : 'Randevuyu düzenle'}"></h1>
+  <form class="kayit" id="randevu-form" method="post" th:object="${form}" th:data-randevu="${form.randevuId}"
+        th:action="${form.randevuId == null} ? @{/randevular} : @{/randevular/{id}(id=${form.randevuId})}" novalidate>
+    <div class="alan tam"><label for="hastaMetin">Hasta</label>
+      <input id="hastaMetin" list="hasta-listesi" autocomplete="off" placeholder="Ad, telefon veya T.C. kimlik no yazıp listeden seçin" th:value="${seciliHasta}" th:classappend="${#fields.hasErrors('hastaId')} ? 'hatali'">
+      <datalist id="hasta-listesi"></datalist>
+      <input type="hidden" th:field="*{hastaId}">
+      <small class="alan-hata" th:errors="*{hastaId}"></small></div>
+    <div class="alan"><label for="doktorId">Doktor</label>
+      <select th:field="*{doktorId}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="d : ${doktorlar}" th:value="${d.doktorId()}" th:text="${d.tamAd()} + ', ' + ${d.brans()}"></option></select>
+      <small class="alan-hata" th:errors="*{doktorId}"></small></div>
+    <div class="alan"><label for="sureDk">Süre</label>
+      <select th:field="*{sureDk}"><option th:each="s : ${ {15, 30, 45, 60, 90, 120} }" th:value="${s}" th:text="${s} + ' dakika'"></option></select></div>
+    <div th:replace="~{parca :: alan('Tarih', 'tarih', 'date')}"></div>
+    <div class="alan"><label for="saat">Saat</label>
+      <select id="saat" name="saat" th:data-secili="${form.saat != null ? @bicim.saat(form.saat) : null}" th:classappend="${#fields.hasErrors('saat')} ? 'hatali'"><option value="">Önce doktor ve tarih seçin</option></select>
+      <small id="saat-not" aria-live="polite"></small><small class="alan-hata" th:errors="*{saat}"></small></div>
+    <div class="alan tam"><label for="sikayet">Şikayet (isteğe bağlı)</label><textarea th:field="*{sikayet}" rows="3" maxlength="500"></textarea><small class="alan-hata" th:errors="*{sikayet}"></small></div>
+    <div class="form-alt tam"><button class="dugme" th:text="${form.randevuId == null ? 'Randevu ver' : 'Randevuyu kaydet'}"></button><a class="dugme ikincil" th:href="@{/}">Vazgeç</a></div>
+  </form>
+  <div class="form-alt" th:if="${form.randevuId != null}">
+    <form method="post" th:action="@{/randevular/{id}/durum(id=${form.randevuId})}"><input type="hidden" name="durum" value="GELMEDI"><button class="dugme ikincil">Hasta gelmedi</button></form>
+    <form method="post" th:action="@{/randevular/{id}/durum(id=${form.randevuId})}" data-onay="Randevu iptal edilsin mi?"><input type="hidden" name="durum" value="IPTAL"><button class="dugme tehlike">Randevuyu iptal et</button></form>
+    <form method="post" th:action="@{/randevular/{id}/sil(id=${form.randevuId})}" data-onay="Randevu kalıcı olarak silinsin mi? Yanlış açılmış kayıtlar için kullanın."><button class="dugme tehlike">Kaydı sil</button></form>
+  </div>
+</main>
+</body>
+</html>

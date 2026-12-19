@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Formlarda tekrar eden alan: etiket, giriş kutusu ve hata mesajı -->
+<div class="alan" th:fragment="alan(etiket, ad, tip)">
+  <label th:for="${ad}" th:text="${etiket}"></label>
+  <input th:type="${tip}" th:field="*{__${ad}__}" th:errorclass="hatali">
+  <small class="alan-hata" th:errors="*{__${ad}__}"></small>
+</div>
+
+<span th:fragment="durum(kod)" class="durum" th:classappend="${@bicim.ton(kod)}" th:text="${@bicim.etiket(kod)}"></span>
+
+<!-- Liste altı gezinme; taban, sayfa numarası hariç sorgu adresidir -->
+<nav th:fragment="gezinme(sayfa, taban)" class="gezinme" aria-label="Sayfalar" th:if="${sayfa.no() > 0 or sayfa.sonrakiVar()}">
+  <a th:if="${sayfa.no() > 0}" th:href="${taban + 'sayfa=' + (sayfa.no() - 1)}">Önceki</a>
+  <span th:text="${sayfa.no() + 1} + '. sayfa'"></span>
+  <a th:if="${sayfa.sonrakiVar()}" th:href="${taban + 'sayfa=' + (sayfa.no() + 1)}">Sonraki</a>
+</nav>
+
+<!-- Hastanın alerjileri; doktorun gözünden kaçmaması gereken tek uyarı -->
+<p th:fragment="alerjiUyari(liste)" class="alerji" th:if="${!#lists.isEmpty(liste)}">
+  <strong>Alerjisi var:</strong> <span th:text="${#strings.listJoin(liste.![ad], ', ')}"></span>
+</p>
+</body>
+</html>
