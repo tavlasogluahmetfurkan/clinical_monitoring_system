@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Randevu al', ~{::main})}">
+<body>
+<main>
+  <h1>Randevu al</h1>
+  <p class="ozet">Randevular 30 dakikadır. Pazartesi–cumartesi 09:00–18:00 arasında, en fazla 60 gün sonrasına randevu alabilirsiniz.</p>
+  <form class="kayit" method="post" th:object="${form}" th:action="@{/benim/randevular}" novalidate>
+    <div class="alan tam"><label for="doktorId">Doktor</label>
+      <select th:field="*{doktorId}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="d : ${doktorlar}" th:value="${d.doktorId()}" th:text="${d.tamAd()} + ', ' + ${d.brans()}"></option></select>
+      <small class="alan-hata" th:errors="*{doktorId}"></small></div>
+    <div class="alan"><label for="tarih">Tarih</label>
+      <input type="date" th:field="*{tarih}" th:min="${#temporals.createToday()}" th:max="${sonGun}" th:errorclass="hatali">
+      <small class="alan-hata" th:errors="*{tarih}"></small></div>
+    <div class="alan"><span class="etiket-bosluk" aria-hidden="true">&nbsp;</span>
+      <button class="dugme ikincil" name="adim" value="saatler">Boş saatleri göster</button>
+      <small>Doktoru veya tarihi değiştirince yeniden basın.</small></div>
+    <div class="alan tam"><label for="saat">Saat</label>
+      <select id="saat" name="saat" th:classappend="${#fields.hasErrors('saat')} ? 'hatali'">
+        <option value="" th:text="${!saatlerHazir} ? 'Önce doktor ve tarih seçin' : (${#lists.isEmpty(saatler)} ? 'Boş saat yok' : 'Saat seçin')"></option>
+        <option th:each="s : ${saatler}" th:value="${@bicim.saat(s)}" th:text="${@bicim.saat(s)}" th:selected="${s == form.saat}"></option>
+      </select>
+      <small class="alan-hata" th:errors="*{saat}"></small>
+      <small th:if="${saatlerHazir and #lists.isEmpty(saatler)}">Bu gün için boş saat yok. Başka bir gün veya doktor deneyin.</small></div>
+    <div class="alan tam"><label for="sikayet">Şikayetiniz (isteğe bağlı)</label><textarea th:field="*{sikayet}" rows="3" maxlength="500"></textarea><small class="alan-hata" th:errors="*{sikayet}"></small></div>
+    <div class="form-alt tam"><button class="dugme">Randevu al</button><a class="dugme ikincil" th:href="@{/benim}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

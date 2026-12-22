@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hesap oluştur | Klinik</title>
+  <link rel="stylesheet" th:href="@{/css/klinik.css}">
+</head>
+<body class="giris">
+<main>
+  <h1>Klinik</h1>
+  <p>Hasta hesabı oluşturun. Klinikteki kaydınızla eşleştirmek için T.C. kimlik numaranızı ve doğum tarihinizi girin.</p>
+  <p class="bildirim kotu" role="alert" th:if="${hata}" th:text="${hata}"></p>
+  <form th:action="@{/kayit}" method="post" th:object="${form}" novalidate>
+    <div class="alan"><label for="tcNo">T.C. kimlik no</label>
+      <input th:field="*{tcNo}" inputmode="numeric" maxlength="11" autocomplete="off" th:errorclass="hatali" autofocus>
+      <small class="alan-hata" th:errors="*{tcNo}"></small></div>
+    <div th:replace="~{parca :: alan('Doğum tarihi', 'dogumTarihi', 'date')}"></div>
+    <div class="alan"><label for="kullaniciAdi">Kullanıcı adı</label>
+      <input th:field="*{kullaniciAdi}" autocomplete="username" autocapitalize="none" th:errorclass="hatali">
+      <small class="alan-hata" th:errors="*{kullaniciAdi}"></small>
+      <small>Küçük harf, rakam, nokta veya tire; en az 3 karakter</small></div>
+    <div class="alan"><label for="sifre">Şifre</label>
+      <input type="password" th:field="*{sifre}" autocomplete="new-password" th:errorclass="hatali">
+      <small class="alan-hata" th:errors="*{sifre}"></small></div>
+    <div class="alan"><label for="sifreTekrar">Şifre (tekrar)</label>
+      <input type="password" th:field="*{sifreTekrar}" autocomplete="new-password" th:errorclass="hatali">
+      <small class="alan-hata" th:errors="*{sifreTekrar}"></small></div>
+    <button class="dugme">Hesap oluştur</button>
+  </form>
+  <p class="giris-alt">Hesabınız var mı? <a th:href="@{/giris}">Giriş yapın</a>.</p>
+</main>
+</body>
+</html>

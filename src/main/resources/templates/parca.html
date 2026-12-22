@@ -8,6 +8,18 @@
   <small class="alan-hata" th:errors="*{__${ad}__}"></small>
 </div>
 
+<!-- Geri alınamayan işlemler için onay: tıklayınca soru ve "Evet" düğmesi açılır (JavaScript gerekmez) -->
+<details th:fragment="onay(etiket, soru, adres, evet, sinif, durum)" class="onay">
+  <summary th:class="${sinif}" th:text="${etiket}"></summary>
+  <div class="onay-kutu">
+    <p th:text="${soru}"></p>
+    <form method="post" th:action="${adres}">
+      <input th:if="${durum != null}" type="hidden" name="durum" th:value="${durum}">
+      <button class="dugme tehlike" th:text="${evet}"></button>
+    </form>
+  </div>
+</details>
+
 <span th:fragment="durum(kod)" class="durum" th:classappend="${@bicim.ton(kod)}" th:text="${@bicim.etiket(kod)}"></span>
 
 <!-- Liste altı gezinme; taban, sayfa numarası hariç sorgu adresidir -->

@@ -7,14 +7,20 @@
   <title th:text="${baslik} + ' | Klinik'">Klinik</title>
   <link rel="stylesheet" th:href="@{/css/klinik.css}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5a43'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
-  <script th:src="@{/js/klinik.js}" defer></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <div class="cerceve">
   <header class="yan">
     <a class="marka" th:href="@{/}">Klinik</a>
-    <nav aria-label="Ana menü">
+    <nav aria-label="Ana menü" sec:authorize="hasRole('HASTA')">
+      <a th:href="@{/benim}" th:aria-current="${yol == '/benim' ? 'page' : null}">Özet</a>
+      <a th:href="@{/benim/randevular/yeni}" th:aria-current="${yol == '/benim/randevular/yeni' ? 'page' : null}">Randevu al</a>
+      <a th:href="@{/benim/randevular}" th:aria-current="${yol == '/benim/randevular' ? 'page' : null}">Randevularım</a>
+      <a th:href="@{/benim/tedaviler}" th:aria-current="${#strings.startsWith(yol, '/benim/tedaviler') ? 'page' : null}">Tedavilerim</a>
+      <a th:href="@{/benim/faturalar}" th:aria-current="${#strings.startsWith(yol, '/benim/faturalar') ? 'page' : null}">Faturalarım</a>
+    </nav>
+    <nav aria-label="Ana menü" sec:authorize="!hasRole('HASTA')">
       <a th:href="@{/}" th:aria-current="${yol == '/' ? 'page' : null}">Günlük çizelge</a>
       <a th:href="@{/randevular}" th:aria-current="${#strings.startsWith(yol, '/randevular') ? 'page' : null}">Randevular</a>
       <a th:href="@{/hastalar}" th:aria-current="${#strings.startsWith(yol, '/hastalar') ? 'page' : null}">Hastalar</a>

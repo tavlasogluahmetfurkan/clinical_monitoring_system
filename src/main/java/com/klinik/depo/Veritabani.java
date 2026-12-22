@@ -41,6 +41,14 @@ public class Veritabani {
         return islemIcinde(() -> jdbc.update(sql, p));
     }
 
+    /**
+     * Okumayı da oturumdaki kullanıcı adına yapar. v_benim_* görünümleri hangi hastanın
+     * satırlarını döndüreceğini buradan öğrenir; bu yol kullanılmazsa boş döner.
+     */
+    public <T> T oturumla(Supplier<T> is) {
+        return islemIcinde(is);
+    }
+
     private <T> T islemIcinde(Supplier<T> is) {
         try {
             return tx.execute(durum -> {

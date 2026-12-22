@@ -7,7 +7,7 @@
     <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>E-posta</th><th>Rol</th><th>Hesap</th><th></th></tr></thead>
     <tbody><tr th:each="k : ${kullanicilar}" th:classappend="${k.aktif()} ? '' : 'pasif'"><td th:text="${k.ad()} + ' ' + ${k.soyad()}"></td><td th:text="${k.kullaniciAdi()}"></td><td th:text="${k.eposta()}"></td><td th:text="${k.rolAdi()}"></td><td th:text="${k.aktif()} ? 'Açık' : 'Kapalı'"></td>
       <td class="islem"><a th:href="@{/kullanicilar/{id}/duzenle(id=${k.kullaniciId()})}">Düzenle</a>
-        <form th:if="${k.kullaniciId() != oturum.kullaniciId}" method="post" th:action="@{/kullanicilar/{id}/sil(id=${k.kullaniciId()})}" data-onay="Kullanıcı kalıcı olarak silinsin mi?"><button class="baglanti tehlike">Sil</button></form></td></tr></tbody>
+        <details th:if="${k.kullaniciId() != oturum.kullaniciId}" th:replace="~{parca :: onay('Sil', 'Kullanıcı kalıcı olarak silinsin mi?', @{/kullanicilar/{id}/sil(id=${k.kullaniciId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></td></tr></tbody>
   </table></div>
 </main>
 </body>

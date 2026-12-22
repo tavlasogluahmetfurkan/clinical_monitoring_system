@@ -6,10 +6,10 @@
   <div class="ust">
     <div><h1 th:text="${h.tamAd()}"></h1>
       <p class="ozet"><span th:text="${h.yas()} + ' yaşında, ' + ${#strings.toLowerCase(@bicim.etiket(h.cinsiyet()))}"></span><span th:unless="${h.aktif()}">, arşivde</span></p></div>
-    <div class="ust-islem" sec:authorize="hasAnyRole('ADMIN','SEKRETER')">
-      <a class="dugme" th:if="${h.aktif()}" th:href="@{/randevular/yeni(hasta=${h.hastaId()})}">Randevu ver</a>
+    <div class="ust-islem">
+      <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:if="${h.aktif()}" th:href="@{/randevular/yeni(hasta=${h.hastaId()})}">Randevu ver</a>
       <a class="dugme ikincil" th:href="@{/hastalar/{id}/duzenle(id=${h.hastaId()})}">Düzenle</a>
-      <form th:if="${h.aktif()}" th:action="@{/hastalar/{id}/sil(id=${h.hastaId()})}" method="post" data-onay="Hasta silinsin mi? Geçmiş kaydı varsa silinmez, arşive taşınır."><button class="dugme tehlike">Sil</button></form>
+      <th:block sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:if="${h.aktif()}"><details th:replace="~{parca :: onay('Sil', 'Hasta silinsin mi? Geçmiş kaydı varsa silinmez, arşive taşınır.', @{/hastalar/{id}/sil(id=${h.hastaId()})}, 'Evet, sil', 'dugme tehlike', null)}"></details></th:block>
     </div>
   </div>
   <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
@@ -22,6 +22,23 @@
     <div><dt>Adres</dt><dd th:text="${#strings.defaultString(h.adres(), '')} + ' ' + ${#strings.defaultString(h.il(), '')}"></dd></div>
     <div sec:authorize="hasAnyRole('ADMIN','SEKRETER')"><dt>Borç</dt><dd th:text="${@bicim.para(h.borc())}"></dd></div>
   </dl>
+
+  <section class="bolum" sec:authorize="hasAnyRole('ADMIN','SEKRETER')">
+    <h2>Hasta girişi</h2>
+    <th:block th:if="${hesap != null}">
+      <p>Hastanın hesabı var. Kullanıcı adı: <strong th:text="${hesap}"></strong>. Hasta kendi randevu, tedavi ve faturalarını görebilir, kendine randevu alabilir.</p>
+      <details th:replace="~{parca :: onay('Hesabı kapat', 'Hastanın hesabı kapatılsın mı? Randevu, tedavi ve fatura kayıtları silinmez.', @{/hastalar/{id}/hesap/kapat(id=${h.hastaId()})}, 'Evet, kapat', 'dugme ikincil', null)}"></details>
+    </th:block>
+    <th:block th:if="${hesap == null and h.aktif()}">
+      <p>Hastanın hesabı yok. Hesap açarsanız hasta kendi randevu, tedavi ve faturalarını görür ve kendine randevu alabilir. Hasta, T.C. kimlik no ve doğum tarihiyle giriş ekranından kendisi de hesap oluşturabilir.</p>
+      <form class="satir-form" method="post" th:action="@{/hastalar/{id}/hesap(id=${h.hastaId()})}">
+        <div class="alan"><label for="hesapAdi">Kullanıcı adı</label><input id="hesapAdi" name="kullaniciAdi" autocapitalize="none" autocomplete="off" pattern="[a-z0-9._-]{3,50}" required></div>
+        <div class="alan"><label for="hesapSifre">İlk şifre</label><input id="hesapSifre" name="sifre" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+        <button class="dugme ikincil">Hesap aç</button>
+      </form>
+    </th:block>
+    <p class="bos" th:if="${hesap == null and !h.aktif()}">Arşivdeki hasta için hesap açılamaz.</p>
+  </section>
 
   <section class="bolum" th:if="${tedaviler != null}">
     <h2>Tedavi geçmişi</h2>

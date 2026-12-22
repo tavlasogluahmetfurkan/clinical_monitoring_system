@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tedavi', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1 th:text="${t.tani()}"></h1>
+      <p class="ozet" th:text="${@bicim.tarih(t.tarih())} + ', ' + ${t.doktor()} + ', ' + ${t.brans()}"></p></div>
+    <div class="ust-islem ekran"><span class="ozet">Yazdırmak için Ctrl+P</span><a class="dugme ikincil" th:href="@{/benim/faturalar/{id}(id=${t.faturaId()})}">Fatura</a></div>
+  </div>
+  <section class="bolum" th:if="${t.notlar() != null}">
+    <h2>Doktorun notu</h2>
+    <p th:text="${t.notlar()}"></p>
+  </section>
+  <section class="bolum">
+    <h2>Reçete</h2>
+    <p class="bos" th:if="${#lists.isEmpty(recete)}">Bu tedavide ilaç yazılmadı.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(recete)}"><table>
+      <thead><tr><th>İlaç</th><th>Doz</th><th>Kullanım</th><th class="sayi">Gün</th></tr></thead>
+      <tbody><tr th:each="c : ${recete}"><td th:text="${c.ilac()}"></td><td th:text="${c.doz()}"></td><td th:text="${c.kullanim()}"></td><td class="sayi" th:text="${c.gun()}"></td></tr></tbody>
+    </table></div>
+  </section>
+  <section class="bolum">
+    <h2>Yapılan işlemler</h2>
+    <p class="bos" th:if="${#lists.isEmpty(kalemler)}">İşlem girilmedi.</p>
+    <ul th:unless="${#lists.isEmpty(kalemler)}"><li th:each="k : ${kalemler}" th:text="${k.ad()} + (${k.adet() > 1} ? ' (' + ${k.adet()} + ' adet)' : '')"></li></ul>
+  </section>
+</main>
+</body>
+</html>

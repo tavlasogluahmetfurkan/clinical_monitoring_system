@@ -20,4 +20,9 @@ public record Randevu(
         Integer tedaviId
 ) {
     public boolean planlandi() { return "PLANLANDI".equals(durum); }
+
+    /** Hasta, en az iki saat kalmış planlı randevusunu kendisi iptal edebilir (kural sp_hasta_randevu_iptal'de). */
+    public boolean hastaIptalEdebilir() {
+        return planlandi() && baslangic.isAfter(java.time.LocalDateTime.now().plusHours(2));
+    }
 }

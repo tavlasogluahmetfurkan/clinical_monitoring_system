@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Özet', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1 th:text="'Merhaba, ' + ${h.ad()}"></h1>
+      <p class="ozet">Randevularınızı, tedavilerinizi ve faturalarınızı buradan takip edebilirsiniz.</p></div>
+    <div class="ust-islem"><a class="dugme" th:href="@{/benim/randevular/yeni}">Randevu al</a></div>
+  </div>
+  <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+
+  <div class="iki">
+    <section class="bolum">
+      <h2>Yaklaşan randevularınız</h2>
+      <p class="bos" th:if="${#lists.isEmpty(yaklasanlar)}">Planlanmış randevunuz yok.</p>
+      <div class="kaydir" th:unless="${#lists.isEmpty(yaklasanlar)}"><table>
+        <thead><tr><th>Tarih ve saat</th><th>Doktor</th><th></th></tr></thead>
+        <tbody><tr th:each="r : ${yaklasanlar}">
+          <td th:text="${@bicim.tarihSaat(r.baslangic())}"></td>
+          <td><span th:text="${r.doktor()}"></span><br><small th:text="${r.brans()} + (${r.oda()} ? ', oda ' + ${r.oda()} : '')"></small></td>
+          <td class="islem"><th:block th:if="${r.hastaIptalEdebilir()}"><details th:replace="~{parca :: onay('İptal et', 'Bu randevu iptal edilsin mi?', @{/benim/randevular/{id}/iptal(id=${r.randevuId()})}, 'Evet, iptal et', 'baglanti tehlike', null)}"></details></th:block></td>
+        </tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="bolum">
+      <h2>Ödemeleriniz</h2>
+      <p class="bos" th:if="${#lists.isEmpty(acikFaturalar)}">Ödenmemiş faturanız yok.</p>
+      <th:block th:unless="${#lists.isEmpty(acikFaturalar)}">
+        <p>Toplam kalan borcunuz <strong th:text="${@bicim.para(borc)}"></strong>. Ödemeyi klinik veznesinde yapabilirsiniz.</p>
+        <div class="kaydir"><table>
+          <thead><tr><th>Son ödeme</th><th>Durum</th><th class="sayi">Kalan</th><th></th></tr></thead>
+          <tbody><tr th:each="f : ${acikFaturalar}">
+            <td th:text="${@bicim.tarih(f.vade())}"></td>
+            <td><span th:replace="~{parca :: durum(${f.durum()})}"></span></td>
+            <td class="sayi" th:text="${@bicim.para(f.kalan())}"></td>
+            <td class="islem"><a th:href="@{/benim/faturalar/{id}(id=${f.faturaId()})}">Aç</a></td>
+          </tr></tbody>
+        </table></div>
+      </th:block>
+    </section>
+  </div>
+
+  <section class="bolum">
+    <h2>Son tedavileriniz</h2>
+    <p class="bos" th:if="${#lists.isEmpty(sonTedaviler)}">Henüz tedavi kaydınız yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(sonTedaviler)}"><table>
+      <thead><tr><th>Tarih</th><th>Tanı</th><th>Doktor</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${sonTedaviler}"><td th:text="${@bicim.tarih(t.tarih())}"></td><td th:text="${t.tani()}"></td><td th:text="${t.doktor()}"></td>
+        <td class="islem"><a th:href="@{/benim/tedaviler/{id}(id=${t.tedaviId()})}">Aç</a></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="bolum">
+    <h2>Bilgileriniz</h2>
+    <dl class="kunye">
+      <div><dt>Ad soyad</dt><dd th:text="${h.tamAd()}"></dd></div>
+      <div><dt>T.C. kimlik no</dt><dd th:text="${@bicim.tcMaskeli(h.tcNo())}"></dd></div>
+      <div><dt>Doğum tarihi</dt><dd th:text="${@bicim.tarih(h.dogumTarihi())}"></dd></div>
+      <div><dt>Kan grubu</dt><dd th:text="${h.kanGrubu()} ?: 'Bilinmiyor'"></dd></div>
+      <div><dt>Telefon</dt><dd th:text="${h.telefon()}"></dd></div>
+      <div><dt>E-posta</dt><dd th:text="${h.eposta()} ?: 'Girilmemiş'"></dd></div>
+    </dl>
+    <p class="ozet">Bilgileriniz yanlışsa klinik sekreterliğine bildirin.</p>
+  </section>
+</main>
+</body>
+</html>

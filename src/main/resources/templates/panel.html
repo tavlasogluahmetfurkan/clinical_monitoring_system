@@ -14,7 +14,8 @@
     <div class="ust-islem">
       <form th:action="@{/}" method="get" class="gun-sec">
         <a class="dugme ikincil" th:href="@{/(tarih=${gun.minusDays(1)})}" aria-label="Önceki gün">‹</a>
-        <input type="date" name="tarih" th:value="${gun}" aria-label="Tarih" data-otomatik>
+        <input type="date" name="tarih" th:value="${gun}" aria-label="Tarih">
+        <button class="dugme ikincil">Göster</button>
         <a class="dugme ikincil" th:href="@{/(tarih=${gun.plusDays(1)})}" aria-label="Sonraki gün">›</a>
         <a class="dugme ikincil" th:unless="${bugunMu}" th:href="@{/}">Bugün</a>
       </form>

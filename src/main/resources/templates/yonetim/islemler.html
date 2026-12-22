@@ -7,7 +7,7 @@
     <thead><tr><th>İşlem</th><th>Branş</th><th class="sayi">Ücret</th><th>Durum</th><th></th></tr></thead>
     <tbody><tr th:each="i : ${islemler}" th:classappend="${i.aktif()} ? '' : 'pasif'"><td th:text="${i.ad()}"></td><td th:text="${i.brans()} ?: 'Tüm branşlar'"></td><td class="sayi" th:text="${@bicim.para(i.ucret())}"></td><td th:text="${i.aktif()} ? 'Kullanımda' : 'Kaldırıldı'"></td>
       <td class="islem"><a th:href="@{/islemler/{id}/duzenle(id=${i.islemId()})}">Düzenle</a>
-        <form th:if="${i.aktif()}" method="post" th:action="@{/islemler/{id}/sil(id=${i.islemId()})}" data-onay="İşlem silinsin mi?"><button class="baglanti tehlike">Sil</button></form></td></tr></tbody>
+        <details th:if="${i.aktif()}" th:replace="~{parca :: onay('Sil', 'İşlem silinsin mi?', @{/islemler/{id}/sil(id=${i.islemId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></td></tr></tbody>
   </table></div>
 </main>
 </body>

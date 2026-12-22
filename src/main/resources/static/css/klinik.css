@@ -72,6 +72,15 @@ main.dar, .dar { max-width: 34rem; }
 .baglanti { border: 0; background: none; padding: 0; font: inherit; color: var(--cam); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .baglanti.tehlike { color: var(--kotu); }
 
+/* Onay kutusu */
+details.onay { display: inline-block; position: relative; }
+details.onay > summary { list-style: none; cursor: pointer; display: inline-flex; }
+details.onay > summary::-webkit-details-marker { display: none; }
+.onay-kutu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 5; width: 17rem; padding: .9rem 1rem; display: grid; gap: .6rem;
+  background: #fff; border: 1px solid var(--cizgi); border-top: 3px solid var(--kotu); border-radius: 4px; box-shadow: 0 6px 18px rgba(25, 48, 42, .14);
+  text-align: left; white-space: normal; color: var(--murekkep); font-weight: 400; }
+td.islem .onay-kutu form { display: block; }
+
 /* Formlar */
 form.kayit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; max-width: 46rem; }
 form.kayit .tam { grid-column: 1 / -1; }
@@ -82,6 +91,7 @@ input, select, textarea { font: inherit; color: inherit; width: 100%; min-height
 input[type=checkbox], input[type=radio] { width: 1.15rem; min-height: 0; height: 1.15rem; margin: 0; accent-color: var(--cam); }
 input.hatali, select.hatali, textarea.hatali { border: 2px solid var(--kotu); }
 .alan-hata { color: var(--kotu); font-weight: 600; }
+.etiket-bosluk { font-weight: 600; }
 .alan small:not(.alan-hata) { color: var(--soluk); }
 fieldset { border: 0; padding: 0; margin: 0; }
 .secimler { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: .35rem; }
@@ -161,6 +171,7 @@ summary { cursor: pointer; font-weight: 600; color: var(--cam); }
 .giris main { width: min(24rem, 100%); background: #fff; border: 1px solid var(--cizgi); border-radius: 6px; padding: 2rem; gap: .75rem; }
 .giris h1 { color: var(--cam); font-size: 2.2rem; font-weight: 800; }
 .giris form { margin-top: .75rem; } .giris .bildirim { margin: .5rem 0 0; }
+.giris-alt { margin-top: 1.25rem; font-size: .95rem; }
 
 @media (max-width: 60rem) {
   .cerceve { grid-template-columns: minmax(0, 1fr); }

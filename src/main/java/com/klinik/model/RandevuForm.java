@@ -30,6 +30,9 @@ public class RandevuForm {
     @Size(max = 500, message = "En fazla 500 karakter")
     private String sikayet;
 
+    /** Hasta arama kutusu; kaydedilmez. */
+    private String hastaMetin;
+
     public static RandevuForm of(Randevu r) {
         RandevuForm f = new RandevuForm();
         f.randevuId = r.randevuId();

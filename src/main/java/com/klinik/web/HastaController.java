@@ -7,6 +7,7 @@ import com.klinik.model.*;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -21,14 +22,16 @@ public class HastaController {
     private final TedaviDepo tedaviler;
     private final FaturaDepo faturalar;
     private final TanimDepo tanimlar;
+    private final PasswordEncoder sifreleyici;
 
     public HastaController(HastaDepo hastalar, RandevuDepo randevular, TedaviDepo tedaviler,
-                           FaturaDepo faturalar, TanimDepo tanimlar) {
+                           FaturaDepo faturalar, TanimDepo tanimlar, PasswordEncoder sifreleyici) {
         this.hastalar = hastalar;
         this.randevular = randevular;
         this.tedaviler = tedaviler;
         this.faturalar = faturalar;
         this.tanimlar = tanimlar;
+        this.sifreleyici = sifreleyici;
     }
 
     @GetMapping
@@ -40,13 +43,7 @@ public class HastaController {
         return "hasta/liste";
     }
 
-    /** Randevu formundaki hasta arama kutusu için */
-    @GetMapping("/ara")
-    @ResponseBody
-    public List<Secenek> ara(@RequestParam(required = false) String q) {
-        return hastalar.ara(q, false, 0).icerik().stream().map(HastaController::etiketli).toList();
-    }
-
+    /** Açılır listelerde hastayı ayırt etmek için ad ve telefon birlikte gösterilir. */
     static Secenek etiketli(Hasta h) {
         return new Secenek(h.hastaId(), h.tamAd() + ", " + h.telefon());
     }
@@ -58,7 +55,10 @@ public class HastaController {
         m.addAttribute("randevular", randevular.hastanin(id));
         // Tıbbi kayıtları sekreter, mali kayıtları doktor görmez.
         if (!"SEKRETER".equals(oturum.getRol())) m.addAttribute("tedaviler", tedaviler.hastanin(id));
-        if (!oturum.doktorMu()) m.addAttribute("faturalar", faturalar.hastanin(id));
+        if (!oturum.doktorMu()) {
+            m.addAttribute("faturalar", faturalar.hastanin(id));
+            m.addAttribute("hesap", hastalar.hesabi(id).orElse(null));
+        }
         return "hasta/ayrinti";
     }
 
@@ -107,6 +107,29 @@ public class HastaController {
                 ? "Hasta silindi."
                 : "Hastanın geçmiş kayıtları olduğu için silinmedi, arşive taşındı.");
         return "redirect:/hastalar";
+    }
+
+    /** Hastaya giriş hesabı açar; hasta kendi randevu, tedavi ve faturalarını görebilir. */
+    @PostMapping("/{id}/hesap")
+    public String hesapAc(@PathVariable int id, @RequestParam(required = false) String kullaniciAdi,
+                          @RequestParam(required = false) String sifre, RedirectAttributes r) {
+        String ad = kullaniciAdi == null ? "" : kullaniciAdi.replace('İ', 'i').replace('ı', 'i').toLowerCase(java.util.Locale.ROOT);
+        if (!ad.matches("[a-z0-9._-]{3,50}")) {
+            throw new IsKuraliHatasi("Kullanıcı adı 3-50 karakter olmalı; küçük harf (a-z), rakam, nokta, tire kullanın.");
+        }
+        if (sifre == null || sifre.length() < 8 || sifre.length() > 72) {
+            throw new IsKuraliHatasi("İlk şifre en az 8 karakter olmalı.");
+        }
+        hastalar.hesapAc(id, ad, sifreleyici.encode(sifre));
+        r.addFlashAttribute("mesaj", "Hasta hesabı açıldı. Kullanıcı adını ve şifreyi hastaya iletin.");
+        return "redirect:/hastalar/" + id;
+    }
+
+    @PostMapping("/{id}/hesap/kapat")
+    public String hesapKapat(@PathVariable int id, RedirectAttributes r) {
+        hastalar.hesapKapat(id);
+        r.addFlashAttribute("mesaj", "Hasta hesabı kapatıldı. Kayıtları silinmedi.");
+        return "redirect:/hastalar/" + id;
     }
 
     private String form(HastaForm form, Model m) {

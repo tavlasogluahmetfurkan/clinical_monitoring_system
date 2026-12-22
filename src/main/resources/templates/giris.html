@@ -12,6 +12,7 @@
   <p>Randevu, tedavi ve ödeme takibi</p>
   <p class="bildirim kotu" role="alert" th:if="${param.hata}">Kullanıcı adı veya şifre yanlış ya da hesap kapalı.</p>
   <p class="bildirim iyi" role="status" th:if="${param.cikis}">Çıkış yaptınız.</p>
+  <p class="bildirim iyi" role="status" th:if="${param.kayit}">Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.</p>
   <form th:action="@{/giris}" method="post">
     <div class="alan"><label for="kullaniciAdi">Kullanıcı adı</label>
       <input id="kullaniciAdi" name="kullaniciAdi" autocomplete="username" autocapitalize="none" required autofocus></div>
@@ -19,6 +20,7 @@
       <input id="sifre" name="sifre" type="password" autocomplete="current-password" required></div>
     <button class="dugme">Giriş yap</button>
   </form>
+  <p class="giris-alt">Hastamız mısınız? Randevu almak için <a th:href="@{/kayit}">hesap oluşturun</a>.</p>
 </main>
 </body>
 </html>

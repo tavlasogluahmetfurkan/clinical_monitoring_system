@@ -58,6 +58,27 @@ public class HastaDepo {
         return vt.cagirDonen(String.class, "sp_hasta_sil", id);
     }
 
+    /** Hastanın giriş hesabının kullanıcı adı; hesabı yoksa boş. */
+    public Optional<String> hesabi(int hastaId) {
+        return jdbc.sql("""
+                        SELECT k.kullanici_adi FROM hasta h JOIN kullanici k ON k.kullanici_id = h.kullanici_id
+                         WHERE h.hasta_id = ?""")
+                .param(hastaId).query(String.class).optional();
+    }
+
+    public void hesapAc(int hastaId, String kullaniciAdi, String sifreHash) {
+        vt.cagirDonen(Integer.class, "sp_hasta_hesap_ac", hastaId, kullaniciAdi, sifreHash);
+    }
+
+    public void hesapKapat(int hastaId) {
+        vt.cagir("sp_hasta_hesap_kapat", hastaId);
+    }
+
+    /** Hastanın kendi kaydı: klinikteki T.C. kimlik no ve doğum tarihi tutmalı. */
+    public void kayitOl(String tcNo, java.time.LocalDate dogum, String kullaniciAdi, String sifreHash) {
+        vt.cagirDonen(Integer.class, "sp_hasta_kayit_ol", tcNo, dogum, kullaniciAdi, sifreHash);
+    }
+
     private static SqlArrayValue dizi(List<Integer> l) {
         return new SqlArrayValue("integer", l == null ? new Object[0] : l.toArray());
     }

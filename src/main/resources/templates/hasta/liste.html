@@ -5,7 +5,7 @@
 <main>
   <div class="ust">
     <h1 th:text="${arsiv} ? 'Arşivdeki hastalar' : 'Hastalar'">Hastalar</h1>
-    <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/hastalar/yeni}">Hasta ekle</a>
+    <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER','DOKTOR')" th:href="@{/hastalar/yeni}">Hasta ekle</a>
   </div>
   <form class="suzgec" method="get" th:action="@{/hastalar}">
     <div class="alan genis"><label for="q">Ad, T.C. kimlik no veya telefon</label><input id="q" name="q" type="search" th:value="${q}"></div>

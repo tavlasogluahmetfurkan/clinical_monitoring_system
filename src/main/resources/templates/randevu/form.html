@@ -3,12 +3,16 @@
 <body>
 <main>
   <h1 th:text="${form.randevuId == null ? 'Randevu ver' : 'Randevuyu düzenle'}"></h1>
-  <form class="kayit" id="randevu-form" method="post" th:object="${form}" th:data-randevu="${form.randevuId}"
+  <form class="kayit" method="post" th:object="${form}"
         th:action="${form.randevuId == null} ? @{/randevular} : @{/randevular/{id}(id=${form.randevuId})}" novalidate>
-    <div class="alan tam"><label for="hastaMetin">Hasta</label>
-      <input id="hastaMetin" list="hasta-listesi" autocomplete="off" placeholder="Ad, telefon veya T.C. kimlik no yazıp listeden seçin" th:value="${seciliHasta}" th:classappend="${#fields.hasErrors('hastaId')} ? 'hatali'">
-      <datalist id="hasta-listesi"></datalist>
-      <input type="hidden" th:field="*{hastaId}">
+    <div class="alan tam"><label for="hastaMetin">Hasta ara</label>
+      <div class="satir-form"><div class="alan"><input type="search" th:field="*{hastaMetin}" placeholder="Ad, telefon veya T.C. kimlik no"></div>
+        <button class="dugme ikincil" name="adim" value="ara">Ara</button></div></div>
+    <div class="alan tam"><label for="hastaId">Hasta</label>
+      <select th:field="*{hastaId}" th:errorclass="hatali">
+        <option value="" th:text="${!#lists.isEmpty(hastaSecenekleri)} ? 'Seçin' : (${form.hastaMetin != null} ? 'Eşleşen hasta yok, aramayı değiştirin' : 'Önce yukarıdan hasta arayın')"></option>
+        <option th:each="h : ${hastaSecenekleri}" th:value="${h.id()}" th:text="${h.ad()}"></option>
+      </select>
       <small class="alan-hata" th:errors="*{hastaId}"></small></div>
     <div class="alan"><label for="doktorId">Doktor</label>
       <select th:field="*{doktorId}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="d : ${doktorlar}" th:value="${d.doktorId()}" th:text="${d.tamAd()} + ', ' + ${d.brans()}"></option></select>
@@ -16,16 +20,24 @@
     <div class="alan"><label for="sureDk">Süre</label>
       <select th:field="*{sureDk}"><option th:each="s : ${ {15, 30, 45, 60, 90, 120} }" th:value="${s}" th:text="${s} + ' dakika'"></option></select></div>
     <div th:replace="~{parca :: alan('Tarih', 'tarih', 'date')}"></div>
+    <div class="alan"><span class="etiket-bosluk" aria-hidden="true">&nbsp;</span>
+      <button class="dugme ikincil" name="adim" value="saatler">Boş saatleri göster</button>
+      <small>Doktor, tarih veya süreyi değiştirince yeniden basın.</small></div>
     <div class="alan"><label for="saat">Saat</label>
-      <select id="saat" name="saat" th:data-secili="${form.saat != null ? @bicim.saat(form.saat) : null}" th:classappend="${#fields.hasErrors('saat')} ? 'hatali'"><option value="">Önce doktor ve tarih seçin</option></select>
-      <small id="saat-not" aria-live="polite"></small><small class="alan-hata" th:errors="*{saat}"></small></div>
+      <select id="saat" name="saat" th:classappend="${#fields.hasErrors('saat')} ? 'hatali'">
+        <option value="" th:text="${!saatlerHazir} ? 'Önce doktor ve tarih seçin' : (${#lists.isEmpty(saatler)} ? 'Boş saat yok' : 'Saat seçin')"></option>
+        <option th:each="s : ${saatler}" th:value="${@bicim.saat(s)}" th:text="${@bicim.saat(s)}" th:selected="${s == form.saat}"></option>
+      </select>
+      <small class="alan-hata" th:errors="*{saat}"></small>
+      <small th:if="${saatlerHazir and !#lists.isEmpty(saatler)}" th:text="${#lists.size(saatler)} + ' uygun başlangıç saati'"></small>
+      <small th:if="${saatlerHazir and #lists.isEmpty(saatler)}">Başka bir gün veya doktor deneyin.</small></div>
     <div class="alan tam"><label for="sikayet">Şikayet (isteğe bağlı)</label><textarea th:field="*{sikayet}" rows="3" maxlength="500"></textarea><small class="alan-hata" th:errors="*{sikayet}"></small></div>
     <div class="form-alt tam"><button class="dugme" th:text="${form.randevuId == null ? 'Randevu ver' : 'Randevuyu kaydet'}"></button><a class="dugme ikincil" th:href="@{/}">Vazgeç</a></div>
   </form>
   <div class="form-alt" th:if="${form.randevuId != null}">
     <form method="post" th:action="@{/randevular/{id}/durum(id=${form.randevuId})}"><input type="hidden" name="durum" value="GELMEDI"><button class="dugme ikincil">Hasta gelmedi</button></form>
-    <form method="post" th:action="@{/randevular/{id}/durum(id=${form.randevuId})}" data-onay="Randevu iptal edilsin mi?"><input type="hidden" name="durum" value="IPTAL"><button class="dugme tehlike">Randevuyu iptal et</button></form>
-    <form method="post" th:action="@{/randevular/{id}/sil(id=${form.randevuId})}" data-onay="Randevu kalıcı olarak silinsin mi? Yanlış açılmış kayıtlar için kullanın."><button class="dugme tehlike">Kaydı sil</button></form>
+    <details th:replace="~{parca :: onay('Randevuyu iptal et', 'Randevu iptal edilsin mi?', @{/randevular/{id}/durum(id=${form.randevuId})}, 'Evet, iptal et', 'dugme tehlike', 'IPTAL')}"></details>
+    <details th:replace="~{parca :: onay('Kaydı sil', 'Randevu kalıcı olarak silinsin mi? Yanlış açılmış kayıtlar için kullanın.', @{/randevular/{id}/sil(id=${form.randevuId})}, 'Evet, sil', 'dugme tehlike', null)}"></details>
   </div>
 </main>
 </body>

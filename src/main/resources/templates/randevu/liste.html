@@ -26,7 +26,7 @@
         <a th:if="${oturum.doktorMu() and r.planlandi()}" th:href="@{/tedaviler/yeni(randevu=${r.randevuId()})}">Tedaviyi kaydet</a>
         <a th:if="${!oturum.doktorMu() and r.planlandi()}" th:href="@{/randevular/{id}/duzenle(id=${r.randevuId()})}">Düzenle</a>
         <a th:if="${r.tedaviId() != null and oturum.rol != 'SEKRETER'}" th:href="@{/tedaviler/{id}(id=${r.tedaviId()})}">Tedavi</a>
-        <form th:if="${r.planlandi()}" method="post" th:action="@{/randevular/{id}/durum(id=${r.randevuId()})}" data-onay="Randevu iptal edilsin mi?"><input type="hidden" name="durum" value="IPTAL"><button class="baglanti tehlike">İptal et</button></form>
+        <details th:if="${r.planlandi()}" th:replace="~{parca :: onay('İptal et', 'Randevu iptal edilsin mi?', @{/randevular/{id}/durum(id=${r.randevuId()})}, 'Evet, sil', 'baglanti tehlike', 'IPTAL')}"></details>
         <form th:if="${r.durum() == 'IPTAL' or r.durum() == 'GELMEDI'}" method="post" th:action="@{/randevular/{id}/durum(id=${r.randevuId()})}"><input type="hidden" name="durum" value="PLANLANDI"><button class="baglanti">Geri al</button></form>
       </td>
     </tr></tbody>

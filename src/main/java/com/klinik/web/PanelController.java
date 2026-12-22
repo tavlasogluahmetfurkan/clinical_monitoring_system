@@ -38,6 +38,7 @@ public class PanelController {
     @GetMapping("/")
     public String panel(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tarih,
                         @AuthenticationPrincipal Oturum oturum, Model m) {
+        if (oturum.hastaMu()) return "redirect:/benim";
         LocalDate gun = tarih == null ? LocalDate.now() : tarih;
         List<Randevu> liste = randevular.gunun(gun).stream()
                 .filter(r -> !oturum.doktorMu() || r.doktorId().equals(oturum.getDoktorId())).toList();

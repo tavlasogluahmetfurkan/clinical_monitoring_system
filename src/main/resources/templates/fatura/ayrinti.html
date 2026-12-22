@@ -4,7 +4,7 @@
 <body>
 <main>
   <div class="ust"><div><h1 th:text="'Fatura ' + ${f.faturaId()}"></h1><p class="ozet"><span th:replace="~{parca :: durum(${f.durum()})}"></span></p></div>
-    <div class="ust-islem ekran"><button class="dugme ikincil" type="button" data-yazdir>Yazdır</button></div></div>
+    <div class="ust-islem ekran"><span class="ozet">Yazdırmak için Ctrl+P</span></div></div>
   <dl class="kunye">
     <div><dt>Hasta</dt><dd><a th:href="@{/hastalar/{id}(id=${f.hastaId()})}" th:text="${f.hasta()}"></a></dd></div><div><dt>Telefon</dt><dd th:text="${f.hastaTelefon()}"></dd></div>
     <div><dt>Doktor</dt><dd th:text="${f.doktor()}"></dd></div><div><dt>Fatura tarihi</dt><dd th:text="${@bicim.tarih(f.tarih())}"></dd></div><div><dt>Son ödeme tarihi</dt><dd th:text="${@bicim.tarih(f.vade())}"></dd></div>
@@ -28,7 +28,7 @@
       <div class="kaydir" th:unless="${#lists.isEmpty(odemeler)}"><table>
         <thead><tr><th>Tarih</th><th>Yöntem</th><th>Alan</th><th class="sayi">Tutar</th><th></th></tr></thead>
         <tbody><tr th:each="o : ${odemeler}"><td th:text="${@bicim.tarihSaat(o.tarih())}"></td><td><span th:text="${@bicim.etiket(o.yontem())}"></span><br th:if="${o.aciklama()}"><small th:text="${o.aciklama()}"></small></td><td th:text="${o.alan()}"></td><td class="sayi" th:text="${@bicim.para(o.tutar())}"></td>
-          <td class="islem ekran"><form sec:authorize="hasRole('ADMIN')" method="post" th:action="@{/faturalar/{id}/odemeler/{o}/iptal(id=${f.faturaId()},o=${o.odemeId()})}" data-onay="Ödeme iptal edilsin mi? Tutar yeniden borca eklenir."><button class="baglanti tehlike">İptal et</button></form></td></tr></tbody>
+          <td class="islem ekran"><details sec:authorize="hasRole('ADMIN')" th:replace="~{parca :: onay('İptal et', 'Ödeme iptal edilsin mi? Tutar yeniden borca eklenir.', @{/faturalar/{id}/odemeler/{o}/iptal(id=${f.faturaId()},o=${o.odemeId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></td></tr></tbody>
       </table></div>
     </div>
     <div class="bolum ekran">

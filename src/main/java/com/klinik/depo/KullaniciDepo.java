@@ -6,13 +6,13 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Yönetici ve sekreter hesapları. Doktorlar DoktorDepo üzerinden yönetilir. */
+/** Yönetici ve sekreter hesapları. Doktorlar DoktorDepo, hastalar HastaDepo üzerinden yönetilir. */
 @Repository
 public class KullaniciDepo {
     private static final String SORGU = """
             SELECT k.kullanici_id, k.kullanici_adi, k.ad, k.soyad, k.eposta, r.kod AS rol, r.ad AS rol_adi, k.aktif
               FROM kullanici k JOIN rol r ON r.rol_id = k.rol_id
-             WHERE r.kod <> 'DOKTOR'
+             WHERE r.kod IN ('ADMIN', 'SEKRETER')
             """;
     private final JdbcClient jdbc;
     private final Veritabani vt;
