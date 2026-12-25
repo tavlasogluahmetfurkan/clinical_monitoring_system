@@ -39,13 +39,14 @@ public enum HazirSorgu {
              GROUP BY t.dis_no
              ORDER BY COUNT(*) DESC, t.dis_no"""),
 
-    IMPLANT_ADAYLARI("İmplant adayları", "Çekilmiş dişi olan, yerine implant yapılmamış veya planlanmamış hastalar.", false, false, """
+    IMPLANT_ADAYLARI("İmplant adayları", "Çekilmiş kalıcı dişinin yerine implant yapılmamış veya planlanmamış hastalar (yirmi yaş dişleri hariç).", false, false, """
             SELECT h.ad || ' ' || h.soyad AS "Hasta", h.telefon AS "Telefon",
                    string_agg(d.dis_no::text, ', ' ORDER BY d.dis_no) AS "Eksik dişler",
                    COUNT(*) AS "Adet"
               FROM v_dis_durumu d
               JOIN hasta h ON h.hasta_id = d.hasta_id
              WHERE d.durum = 'CEKILDI'
+               AND d.dis_no < 50 AND d.dis_no % 10 <> 8   -- süt ve yirmi yaş dişlerinin yerine implant yapılmaz
                AND NOT EXISTS (SELECT 1 FROM tedavi t
                                  JOIN tedavi_plani p ON p.plan_id = t.plan_id
                                  JOIN islem i ON i.islem_id = t.islem_id
