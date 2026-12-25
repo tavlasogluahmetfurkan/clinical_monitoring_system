@@ -34,7 +34,7 @@
           <i class="simdi" th:if="${simdi != null}" th:style="'--dk:' + ${simdi}"></i>
           <a th:each="k : ${kutular[d.doktorId()]}" class="kutu" th:classappend="${@bicim.ton(k.r().durum())}"
              th:style="'--dk:' + ${k.bas()} + ';--sure:' + ${k.sure()}"
-             th:href="${oturum.doktorMu() ? (k.r().tedaviId() != null ? '/tedaviler/' + k.r().tedaviId() : (k.r().planlandi() ? '/tedaviler/yeni?randevu=' + k.r().randevuId() : '/hastalar/' + k.r().hastaId())) : (k.r().planlandi() ? '/randevular/' + k.r().randevuId() + '/duzenle' : '/hastalar/' + k.r().hastaId())}"
+             th:href="${oturum.doktorMu() ? (k.r().seansVar() and k.r().doktorId() == oturum.doktorId ? '/seanslar/' + k.r().randevuId() : '/hastalar/' + k.r().hastaId()) : (k.r().planlandi() ? '/randevular/' + k.r().randevuId() + '/duzenle' : '/hastalar/' + k.r().hastaId())}"
              th:title="${@bicim.saat(k.r().baslangic())} + '-' + ${@bicim.saat(k.r().bitis())} + ' ' + ${k.r().hasta()} + ', ' + ${@bicim.etiket(k.r().durum())}">
             <b th:text="${@bicim.saat(k.r().baslangic())}"></b> <span th:text="${k.r().hasta()}"></span>
             <em th:text="${@bicim.etiket(k.r().durum())}"></em>
@@ -44,26 +44,40 @@
     </div>
   </div>
 
-  <section th:if="${!#lists.isEmpty(eksikler)}" class="bolum">
-    <h2>Tedavisi kaydedilmemiş randevular</h2>
+  <section th:if="${eksikler != null and !#lists.isEmpty(eksikler)}" class="bolum">
+    <h2>Kapatılmamış seanslar</h2>
+    <p class="ozet">Saati geçti ama seans kapatılmadı. Yapılan işleri işaretleyip seansı kapatın; hasta gelmediyse "gelmedi" olarak işaretleyin.</p>
     <div class="kaydir"><table>
-      <thead><tr><th>Tarih ve saat</th><th>Hasta</th><th>Şikayet</th><th></th></tr></thead>
+      <thead><tr><th>Tarih ve saat</th><th>Hasta</th><th>Şikayet</th><th class="sayi">Yapılan iş</th><th></th></tr></thead>
       <tbody><tr th:each="r : ${eksikler}"><td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.hasta()}"></td><td th:text="${r.sikayet()}"></td>
-        <td class="islem"><a th:href="@{/tedaviler/yeni(randevu=${r.randevuId()})}">Tedaviyi kaydet</a></td></tr></tbody>
+        <td class="sayi" th:text="${r.islemSayisi()}"></td>
+        <td class="islem"><a th:href="@{/seanslar/{id}(id=${r.randevuId()})}">Seansı aç</a></td></tr></tbody>
     </table></div>
   </section>
 
-  <section th:if="${gecikenler != null}" class="bolum">
+  <section th:if="${!#lists.isEmpty(onayBekleyenler)}" class="bolum">
+    <h2>Hastanın onayını bekleyen planlar</h2>
+    <div class="kaydir"><table>
+      <thead><tr><th>Önerildiği gün</th><th>Hasta</th><th>Telefon</th><th>Tanı</th><th th:unless="${oturum.doktorMu()}">Hekim</th><th class="sayi">Tutar</th><th></th></tr></thead>
+      <tbody><tr th:each="p : ${onayBekleyenler}">
+        <td th:text="${@bicim.tarih(p.baslangic())}"></td><td th:text="${p.hasta()}"></td><td th:text="${p.hastaTelefon()}"></td><td th:text="${p.tani()}"></td>
+        <td th:unless="${oturum.doktorMu()}" th:text="${p.doktor()}"></td>
+        <td class="sayi" th:text="${@bicim.para(p.toplam())}"></td><td class="islem"><a th:href="@{/planlar/{id}(id=${p.planId()})}">Aç</a></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+
+  <section th:if="${borclular != null}" class="bolum">
     <div class="ust">
-      <h2>Vadesi geçen faturalar</h2>
-      <p th:if="${!#lists.isEmpty(gecikenler)}">Toplam <strong th:text="${@bicim.para(gecikenToplam)}"></strong>, <a th:href="@{/faturalar(durum=GECIKTI)}">hepsini gör</a></p>
+      <h2>Ödenmemiş tedaviler</h2>
+      <p th:if="${!#lists.isEmpty(borclular)}">Yapılmış ama ödenmemiş toplam <strong th:text="${@bicim.para(borcToplami)}"></strong>, <a th:href="@{/planlar(odeme=BORCLU)}">hepsini gör</a></p>
     </div>
-    <p class="bos" th:if="${#lists.isEmpty(gecikenler)}">Vadesi geçen fatura yok.</p>
-    <div class="kaydir" th:unless="${#lists.isEmpty(gecikenler)}"><table>
-      <thead><tr><th>Hasta</th><th>Telefon</th><th>Vade</th><th class="sayi">Kalan borç</th><th></th></tr></thead>
-      <tbody><tr th:each="f : ${gecikenler}">
-        <td th:text="${f.hasta()}"></td><td th:text="${f.hastaTelefon()}"></td><td th:text="${@bicim.tarih(f.vade())}"></td>
-        <td class="sayi" th:text="${@bicim.para(f.kalan())}"></td><td class="islem"><a th:href="@{/faturalar/{id}(id=${f.faturaId()})}">Ödeme al</a></td>
+    <p class="bos" th:if="${#lists.isEmpty(borclular)}">Ödenmemiş tedavi yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(borclular)}"><table>
+      <thead><tr><th>Hasta</th><th>Telefon</th><th>Tanı</th><th class="sayi">Borç</th><th></th></tr></thead>
+      <tbody><tr th:each="p : ${borclular}">
+        <td th:text="${p.hasta()}"></td><td th:text="${p.hastaTelefon()}"></td><td th:text="${p.tani()}"></td>
+        <td class="sayi" th:text="${@bicim.para(p.borc())}"></td><td class="islem"><a th:href="@{/planlar/{id}(id=${p.planId()})}">Ödeme al</a></td>
       </tr></tbody>
     </table></div>
   </section>

@@ -1,10 +1,12 @@
 ﻿# Veritabanini ve uygulamanin kendi kullanicisini olusturur. Bir kez calistirilir.
 # Kullanim: powershell -ExecutionPolicy Bypass -File kurulum.ps1
+# -Sifirla: var olan veritabanini butun kayitlariyla silip yeniden olusturur (sema degistiginde gerekir).
 param(
     [string]$Sunucu = "localhost",
     [int]$Port = 5432,
     [string]$Yonetici = "postgres",
-    [string]$Veritabani = "klinik"
+    [string]$Veritabani = "klinik",
+    [switch]$Sifirla
 )
 $ErrorActionPreference = "Stop"
 
@@ -28,7 +30,15 @@ $uretec = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $uretec.GetBytes($bayt)
 $sifre = -join ($bayt | ForEach-Object { $_.ToString("x2") })
 
+$sil = ""
+if ($Sifirla) {
+    $cevap = Read-Host "'$Veritabani' veritabanı bütün kayıtlarıyla silinecek. Devam etmek için EVET yazın"
+    if ($cevap -cne "EVET") { Write-Host "Vazgeçildi."; $env:PGPASSWORD = $eskiSifre; exit 1 }
+    $sil = "DROP DATABASE IF EXISTS `"$Veritabani`" WITH (FORCE);"
+}
+
 $sql = @"
+$sil
 SELECT 'CREATE ROLE klinik_app LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'klinik_app') \gexec
 ALTER ROLE klinik_app PASSWORD '$sifre';
 SELECT 'CREATE DATABASE "$Veritabani" OWNER klinik_app ENCODING ''UTF8'' TEMPLATE template0 LOCALE_PROVIDER icu ICU_LOCALE ''tr-TR'''

@@ -4,25 +4,25 @@
 <main>
   <h1>Raporlar</h1>
   <section class="bolum">
-    <div class="ust"><h2 th:text="${yil} + ' yılında faturalanan ve tahsil edilen'"></h2>
+    <div class="ust"><h2 th:text="${yil} + ' yılında yapılan tedaviler ve tahsilat'"></h2>
       <div class="ust-islem"><a class="dugme ikincil" th:href="@{/raporlar(yil=${yil - 1})}" th:text="${yil - 1}"></a><a class="dugme ikincil" th:href="@{/raporlar(yil=${yil + 1})}" th:text="${yil + 1}"></a></div></div>
-    <p class="gosterge"><span><i class="s1"></i>Faturalanan</span><span><i class="s2"></i>Tahsil edilen</span></p>
+    <p class="gosterge"><span><i class="s1"></i>Yapılan tedavi</span><span><i class="s2"></i>Tahsil edilen</span></p>
     <div class="kaydir" style="padding-top:1rem"><div class="grafik">
       <div class="esik" th:each="n : ${#numbers.sequence(0, 4)}" th:style="'bottom:' + ${n * 25} + '%'"><span th:text="${#numbers.formatInteger(tavan * n / 4, 1, 'POINT')} + ' ₺'"></span></div>
       <div class="ay" tabindex="0" th:each="a : ${aylik}">
-        <i class="s1" th:style="'height:' + ${a.faturalanan().doubleValue() * 100 / tavan} + '%'"></i><i class="s2" th:style="'height:' + ${a.tahsilat().doubleValue() * 100 / tavan} + '%'"></i>
+        <i class="s1" th:style="'height:' + ${a.yapilan().doubleValue() * 100 / tavan} + '%'"></i><i class="s2" th:style="'height:' + ${a.tahsilat().doubleValue() * 100 / tavan} + '%'"></i>
         <small th:text="${@bicim.ay(a.ay())}"></small>
-        <div class="ipucu"><strong th:text="${@bicim.ay(a.ay())} + ' ' + ${yil}"></strong><br>Faturalanan: <span th:text="${@bicim.para(a.faturalanan())}"></span><br>Tahsil edilen: <span th:text="${@bicim.para(a.tahsilat())}"></span></div>
+        <div class="ipucu"><strong th:text="${@bicim.ay(a.ay())} + ' ' + ${yil}"></strong><br>Yapılan tedavi: <span th:text="${@bicim.para(a.yapilan())}"></span><br>Tahsil edilen: <span th:text="${@bicim.para(a.tahsilat())}"></span></div>
       </div>
     </div></div>
-    <details><summary>Tablo olarak göster</summary><table><thead><tr><th>Ay</th><th class="sayi">Faturalanan</th><th class="sayi">Tahsil edilen</th></tr></thead>
-      <tbody><tr th:each="a : ${aylik}"><td th:text="${@bicim.ay(a.ay())}"></td><td class="sayi" th:text="${@bicim.para(a.faturalanan())}"></td><td class="sayi" th:text="${@bicim.para(a.tahsilat())}"></td></tr></tbody></table></details>
+    <details><summary>Tablo olarak göster</summary><table><thead><tr><th>Ay</th><th class="sayi">Yapılan tedavi</th><th class="sayi">Tahsil edilen</th></tr></thead>
+      <tbody><tr th:each="a : ${aylik}"><td th:text="${@bicim.ay(a.ay())}"></td><td class="sayi" th:text="${@bicim.para(a.yapilan())}"></td><td class="sayi" th:text="${@bicim.para(a.tahsilat())}"></td></tr></tbody></table></details>
   </section>
-  <section class="bolum"><h2>Doktorlara göre</h2>
+  <section class="bolum"><h2>Hekimlere göre</h2>
     <form class="suzgec" method="get" th:action="@{/raporlar}"><input type="hidden" name="yil" th:value="${yil}">
       <div class="alan"><label for="bas">Başlangıç</label><input id="bas" name="bas" type="date" th:value="${bas}"></div><div class="alan"><label for="bit">Bitiş</label><input id="bit" name="bit" type="date" th:value="${bit}"></div><button class="dugme ikincil">Listele</button></form>
-    <div class="kaydir"><table><thead><tr><th>Doktor</th><th>Branş</th><th class="sayi">Randevu</th><th class="sayi">Tamamlanan</th><th class="sayi">Gelmeyen</th><th class="sayi">Faturalanan</th></tr></thead>
-      <tbody><tr th:each="d : ${doktorlar}"><td th:text="${d.doktor()}"></td><td th:text="${d.brans()}"></td><td class="sayi" th:text="${d.randevu()}"></td><td class="sayi" th:text="${d.tamamlanan()}"></td><td class="sayi" th:text="${d.gelmeyen()}"></td><td class="sayi" th:text="${@bicim.para(d.faturalanan())}"></td></tr></tbody></table></div>
+    <div class="kaydir"><table><thead><tr><th>Hekim</th><th>Uzmanlık</th><th class="sayi">Randevu</th><th class="sayi">Tamamlanan</th><th class="sayi">Gelmeyen</th><th class="sayi">Yapılan iş</th><th class="sayi">Tutarı</th></tr></thead>
+      <tbody><tr th:each="d : ${doktorlar}"><td th:text="${d.doktor()}"></td><td th:text="${d.brans()}"></td><td class="sayi" th:text="${d.randevu()}"></td><td class="sayi" th:text="${d.tamamlanan()}"></td><td class="sayi" th:text="${d.gelmeyen()}"></td><td class="sayi" th:text="${d.islem()}"></td><td class="sayi" th:text="${@bicim.para(d.yapilan())}"></td></tr></tbody></table></div>
   </section>
 </main>
 </body>

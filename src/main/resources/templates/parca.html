@@ -29,9 +29,48 @@
   <a th:if="${sayfa.sonrakiVar()}" th:href="${taban + 'sayfa=' + (sayfa.no() + 1)}">Sonraki</a>
 </nav>
 
-<!-- Hastanın alerjileri; doktorun gözünden kaçmaması gereken tek uyarı -->
+<!-- Hastanın alerjileri; hekimin gözünden kaçmaması gereken uyarı -->
 <p th:fragment="alerjiUyari(liste)" class="alerji" th:if="${!#lists.isEmpty(liste)}">
   <strong>Alerjisi var:</strong> <span th:text="${#strings.listJoin(liste.![ad], ', ')}"></span>
 </p>
+
+<!-- Hekimin bilmesi gereken sağlık durumu (kalp hastalığı, kan sulandırıcı, gebelik...) -->
+<p th:fragment="tibbiUyari(h)" class="alerji" th:if="${h.tibbiNotlar() != null}">
+  <strong>Tıbbi not:</strong> <span th:text="${h.tibbiNotlar()}"></span>
+</p>
+
+<!-- Diş şeması (FDI). Hasta karşıdan görülür: sağ tarafı ekranın solundadır.
+     Rengi dişin durumunu, kesik çerçeve planlanmış bir tedaviyi gösterir. -->
+<figure th:fragment="sema(sema)" class="sema">
+  <div class="sema-satir" th:each="s : ${sema.satirlar()}" th:aria-label="${s.ad()}" role="group">
+    <span class="sema-ad" th:text="${s.ad()}"></span>
+    <div class="sema-yarim sag">
+      <th:block th:each="d : ${s.sag()}"><span th:replace="~{parca :: dis(${d})}"></span></th:block>
+    </div>
+    <div class="sema-yarim sol">
+      <th:block th:each="d : ${s.sol()}"><span th:replace="~{parca :: dis(${d})}"></span></th:block>
+    </div>
+  </div>
+  <figcaption class="sema-anahtar">
+    <span><i class="dis TEDAVILI"></i>Tedavi edildi</span>
+    <span><i class="dis CEKILDI"></i>Çekildi</span>
+    <span><i class="dis PROTEZ"></i>İmplant veya protez</span>
+    <span><i class="dis planli"></i>Planlanmış tedavi</span>
+    <span class="sema-yon">Hastanın sağı solda</span>
+  </figcaption>
+</figure>
+
+<span th:fragment="dis(d)" class="dis" th:classappend="${d.durum()} + (${d.planli()} ? ' planli' : '')"
+      th:title="${@bicim.dis(d.no())} + ': ' + ${d.aciklama() ?: @bicim.etiket(d.durum())}"
+      th:text="${d.no()}"></span>
+
+<!-- Diş seçimi; boş seçenek, diş gerektirmeyen işlemler içindir -->
+<select th:fragment="disSec(kimlik)" th:id="${kimlik}" name="disNo">
+  <option value="">Diş yok (bütün ağız)</option>
+  <optgroup th:each="c : ${#numbers.sequence(1, 8)}"
+            th:label="${@bicim.ceyrek(c)}">
+    <option th:each="n : ${@bicim.disler()}" th:if="${n / 10 == c}" th:value="${n}" th:text="${@bicim.dis(n)}"></option>
+  </optgroup>
+</select>
 </body>
 </html>

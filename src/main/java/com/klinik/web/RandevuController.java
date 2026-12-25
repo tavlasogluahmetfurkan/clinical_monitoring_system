@@ -103,7 +103,7 @@ public class RandevuController {
                         RedirectAttributes r) {
         Randevu randevu = randevular.bul(id).orElseThrow(Bulunamadi::new);
         if (oturum.doktorMu() && !randevu.doktorId().equals(oturum.getDoktorId())) {
-            throw new AccessDeniedException("Başka doktorun randevusu");
+            throw new AccessDeniedException("Başka hekimin randevusu");
         }
         randevular.durumDegistir(id, durum);
         r.addFlashAttribute("mesaj", switch (durum) {

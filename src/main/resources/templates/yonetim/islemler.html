@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Fiyat listesi', ~{::main})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tedavi türleri', ~{::main})}">
 <body>
 <main>
-  <div class="ust"><div><h1>Fiyat listesi</h1><p class="ozet">Fiyat değişikliği eski faturaları etkilemez.</p></div><a class="dugme" th:href="@{/islemler/yeni}">İşlem ekle</a></div>
+  <div class="ust"><div><h1>Tedavi türleri ve fiyat listesi</h1><p class="ozet">Fiyat değişikliği, hastaya önerilmiş planlardaki fiyatları etkilemez.</p></div><a class="dugme" th:href="@{/islemler/yeni}">Tedavi türü ekle</a></div>
   <div class="kaydir"><table>
-    <thead><tr><th>İşlem</th><th>Branş</th><th class="sayi">Ücret</th><th>Durum</th><th></th></tr></thead>
-    <tbody><tr th:each="i : ${islemler}" th:classappend="${i.aktif()} ? '' : 'pasif'"><td th:text="${i.ad()}"></td><td th:text="${i.brans()} ?: 'Tüm branşlar'"></td><td class="sayi" th:text="${@bicim.para(i.ucret())}"></td><td th:text="${i.aktif()} ? 'Kullanımda' : 'Kaldırıldı'"></td>
+    <thead><tr><th>Tedavi</th><th>Uzmanlık</th><th>Diş</th><th class="sayi">Süre</th><th class="sayi">Ücret</th><th>Durum</th><th></th></tr></thead>
+    <tbody><tr th:each="i : ${islemler}" th:classappend="${i.aktif()} ? '' : 'pasif'"><td><span th:text="${i.ad()}"></span><br th:if="${i.aciklama()}"><small th:text="${i.aciklama()}"></small></td><td th:text="${i.brans()} ?: 'Bütün hekimler'"></td>
+      <td th:text="${@bicim.etiket(i.disKurali())}"></td><td class="sayi" th:text="${i.sureDk()} + ' dk'"></td><td class="sayi" th:text="${@bicim.para(i.ucret())}"></td><td th:text="${i.aktif()} ? 'Kullanımda' : 'Kaldırıldı'"></td>
       <td class="islem"><a th:href="@{/islemler/{id}/duzenle(id=${i.islemId()})}">Düzenle</a>
-        <details th:if="${i.aktif()}" th:replace="~{parca :: onay('Sil', 'İşlem silinsin mi?', @{/islemler/{id}/sil(id=${i.islemId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></td></tr></tbody>
+        <th:block th:if="${i.aktif()}"><details th:replace="~{parca :: onay('Sil', 'Tedavi türü silinsin mi? Planlarda kullanıldıysa silinmez, kullanımdan kaldırılır.', @{/islemler/{id}/sil(id=${i.islemId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></th:block></td></tr></tbody>
   </table></div>
 </main>
 </body>

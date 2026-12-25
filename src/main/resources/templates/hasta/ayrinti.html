@@ -8,11 +8,13 @@
       <p class="ozet"><span th:text="${h.yas()} + ' yaşında, ' + ${#strings.toLowerCase(@bicim.etiket(h.cinsiyet()))}"></span><span th:unless="${h.aktif()}">, arşivde</span></p></div>
     <div class="ust-islem">
       <a class="dugme" sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:if="${h.aktif()}" th:href="@{/randevular/yeni(hasta=${h.hastaId()})}">Randevu ver</a>
+      <a class="dugme" sec:authorize="hasRole('DOKTOR')" th:if="${h.aktif()}" th:href="@{/planlar/yeni(hasta=${h.hastaId()})}">Tedavi planı hazırla</a>
       <a class="dugme ikincil" th:href="@{/hastalar/{id}/duzenle(id=${h.hastaId()})}">Düzenle</a>
       <th:block sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:if="${h.aktif()}"><details th:replace="~{parca :: onay('Sil', 'Hasta silinsin mi? Geçmiş kaydı varsa silinmez, arşive taşınır.', @{/hastalar/{id}/sil(id=${h.hastaId()})}, 'Evet, sil', 'dugme tehlike', null)}"></details></th:block>
     </div>
   </div>
   <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+  <p th:replace="~{parca :: tibbiUyari(${h})}"></p>
   <dl class="kunye">
     <div><dt>T.C. kimlik no</dt><dd th:text="${h.tcNo()}"></dd></div>
     <div><dt>Doğum tarihi</dt><dd th:text="${@bicim.tarih(h.dogumTarihi())}"></dd></div>
@@ -26,11 +28,11 @@
   <section class="bolum" sec:authorize="hasAnyRole('ADMIN','SEKRETER')">
     <h2>Hasta girişi</h2>
     <th:block th:if="${hesap != null}">
-      <p>Hastanın hesabı var. Kullanıcı adı: <strong th:text="${hesap}"></strong>. Hasta kendi randevu, tedavi ve faturalarını görebilir, kendine randevu alabilir.</p>
-      <details th:replace="~{parca :: onay('Hesabı kapat', 'Hastanın hesabı kapatılsın mı? Randevu, tedavi ve fatura kayıtları silinmez.', @{/hastalar/{id}/hesap/kapat(id=${h.hastaId()})}, 'Evet, kapat', 'dugme ikincil', null)}"></details>
+      <p>Hastanın hesabı var. Kullanıcı adı: <strong th:text="${hesap}"></strong>. Hasta kendi randevularını, tedavi planlarını ve ödemelerini görebilir; hekimin önerdiği planı onaylayabilir ve kendine randevu alabilir.</p>
+      <details th:replace="~{parca :: onay('Hesabı kapat', 'Hastanın hesabı kapatılsın mı? Randevu, plan ve ödeme kayıtları silinmez.', @{/hastalar/{id}/hesap/kapat(id=${h.hastaId()})}, 'Evet, kapat', 'dugme ikincil', null)}"></details>
     </th:block>
     <th:block th:if="${hesap == null and h.aktif()}">
-      <p>Hastanın hesabı yok. Hesap açarsanız hasta kendi randevu, tedavi ve faturalarını görür ve kendine randevu alabilir. Hasta, T.C. kimlik no ve doğum tarihiyle giriş ekranından kendisi de hesap oluşturabilir.</p>
+      <p>Hastanın hesabı yok. Hesap açarsanız hasta kendi randevularını ve tedavi planlarını görür, planı onaylayabilir ve kendine randevu alabilir. Hasta, T.C. kimlik no ve doğum tarihiyle giriş ekranından kendisi de hesap oluşturabilir.</p>
       <form class="satir-form" method="post" th:action="@{/hastalar/{id}/hesap(id=${h.hastaId()})}">
         <div class="alan"><label for="hesapAdi">Kullanıcı adı</label><input id="hesapAdi" name="kullaniciAdi" autocapitalize="none" autocomplete="off" pattern="[a-z0-9._-]{3,50}" required></div>
         <div class="alan"><label for="hesapSifre">İlk şifre</label><input id="hesapSifre" name="sifre" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
@@ -40,13 +42,35 @@
     <p class="bos" th:if="${hesap == null and !h.aktif()}">Arşivdeki hasta için hesap açılamaz.</p>
   </section>
 
-  <section class="bolum" th:if="${tedaviler != null}">
-    <h2>Tedavi geçmişi</h2>
-    <p class="bos" th:if="${#lists.isEmpty(tedaviler)}">Henüz tedavi kaydı yok.</p>
-    <div class="kaydir" th:unless="${#lists.isEmpty(tedaviler)}"><table>
-      <thead><tr><th>Tarih</th><th>Tanı</th><th>Doktor</th><th></th></tr></thead>
-      <tbody><tr th:each="t : ${tedaviler}"><td th:text="${@bicim.tarih(t.tarih())}"></td><td th:text="${t.tani()}"></td><td th:text="${t.doktor()}"></td>
-        <td class="islem"><a th:href="@{/tedaviler/{id}(id=${t.tedaviId()})}">Aç</a></td></tr></tbody>
+  <section class="bolum" th:if="${sema != null}">
+    <h2>Diş şeması</h2>
+    <figure th:replace="~{parca :: sema(${sema})}"></figure>
+  </section>
+
+  <section class="bolum">
+    <h2>Tedavi planları</h2>
+    <p class="bos" th:if="${#lists.isEmpty(planlar)}">Henüz tedavi planı yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(planlar)}"><table>
+      <thead><tr><th>Başlangıç</th><th>Tanı</th><th>Hekim</th><th>Durum</th><th>Yapılan</th><th class="sayi">Tutar</th>
+        <th class="sayi" sec:authorize="!hasRole('DOKTOR')">Borç</th><th></th></tr></thead>
+      <tbody><tr th:each="p : ${planlar}">
+        <td th:text="${@bicim.tarih(p.baslangic())}"></td><td th:text="${p.tani()}"></td><td th:text="${p.doktor()}"></td>
+        <td><span th:replace="~{parca :: durum(${p.durum()})}"></span></td>
+        <td><span class="ilerleme-sayi" th:text="${p.yapilanKalem()} + ' / ' + ${p.kalemSayisi()}"></span><span class="ilerleme"><i th:style="'width:' + ${p.ilerleme()} + '%'"></i></span></td>
+        <td class="sayi" th:text="${@bicim.para(p.toplam())}"></td>
+        <td class="sayi" sec:authorize="!hasRole('DOKTOR')" th:text="${@bicim.para(p.borc())}"></td>
+        <td class="islem"><a th:href="@{/planlar/{id}(id=${p.planId()})}">Aç</a></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="bolum" th:if="${yapilanlar != null}">
+    <h2>Yapılan tedaviler</h2>
+    <p class="bos" th:if="${#lists.isEmpty(yapilanlar)}">Henüz yapılmış tedavi yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(yapilanlar)}"><table>
+      <thead><tr><th>Tarih</th><th>Tedavi</th><th>Diş</th><th>Hekim</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${yapilanlar}"><td th:text="${@bicim.tarih(t.yapilmaTarihi())}"></td><td th:text="${t.islem()}"></td>
+        <td th:text="${@bicim.dis(t.disNo())}"></td><td th:text="${t.yapanDoktor()}"></td>
+        <td class="islem"><a th:href="@{/seanslar/{id}(id=${t.randevuId()})}">Seans</a></td></tr></tbody>
     </table></div>
   </section>
 
@@ -54,22 +78,14 @@
     <h2>Randevular</h2>
     <p class="bos" th:if="${#lists.isEmpty(randevular)}">Hiç randevusu yok.</p>
     <div class="kaydir" th:unless="${#lists.isEmpty(randevular)}"><table>
-      <thead><tr><th>Tarih ve saat</th><th>Doktor</th><th>Branş</th><th>Durum</th></tr></thead>
-      <tbody><tr th:each="r : ${randevular}"><td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.doktor()}"></td><td th:text="${r.brans()}"></td>
-        <td><span th:replace="~{parca :: durum(${r.durum()})}"></span></td></tr></tbody>
+      <thead><tr><th>Tarih ve saat</th><th>Hekim</th><th>Şikayet</th><th>Durum</th><th></th></tr></thead>
+      <tbody><tr th:each="r : ${randevular}"><td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.doktor()}"></td><td th:text="${r.sikayet()}"></td>
+        <td><span th:replace="~{parca :: durum(${r.durum()})}"></span></td>
+        <td class="islem"><a sec:authorize="hasAnyRole('ADMIN','DOKTOR')" th:if="${r.durum() == 'TAMAMLANDI' or (r.planlandi() and r.doktorId() == oturum.doktorId)}" th:href="@{/seanslar/{id}(id=${r.randevuId()})}" th:text="${r.planlandi() ? 'Seansa başla' : 'Seans'}"></a>
+          <a sec:authorize="hasRole('SEKRETER')" th:if="${r.planlandi()}" th:href="@{/randevular/{id}/duzenle(id=${r.randevuId()})}">Düzenle</a></td></tr></tbody>
     </table></div>
   </section>
 
-  <section class="bolum" th:if="${faturalar != null}">
-    <h2>Faturalar</h2>
-    <p class="bos" th:if="${#lists.isEmpty(faturalar)}">Faturası yok.</p>
-    <div class="kaydir" th:unless="${#lists.isEmpty(faturalar)}"><table>
-      <thead><tr><th>Tarih</th><th>Vade</th><th>Durum</th><th class="sayi">Toplam</th><th class="sayi">Kalan</th><th></th></tr></thead>
-      <tbody><tr th:each="f : ${faturalar}"><td th:text="${@bicim.tarih(f.tarih())}"></td><td th:text="${@bicim.tarih(f.vade())}"></td>
-        <td><span th:replace="~{parca :: durum(${f.durum()})}"></span></td><td class="sayi" th:text="${@bicim.para(f.toplam())}"></td><td class="sayi" th:text="${@bicim.para(f.kalan())}"></td>
-        <td class="islem"><a th:href="@{/faturalar/{id}(id=${f.faturaId()})}">Aç</a></td></tr></tbody>
-    </table></div>
-  </section>
 </main>
 </body>
 </html>

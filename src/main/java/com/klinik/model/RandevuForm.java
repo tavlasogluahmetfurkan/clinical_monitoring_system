@@ -13,7 +13,7 @@ public class RandevuForm {
     @NotNull(message = "Listeden bir hasta seçin")
     private Integer hastaId;
 
-    @NotNull(message = "Doktor seçin")
+    @NotNull(message = "Hekim seçin")
     private Integer doktorId;
 
     @NotNull(message = "Tarih seçin")

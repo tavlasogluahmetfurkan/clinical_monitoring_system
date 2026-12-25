@@ -38,15 +38,6 @@ public class RandevuDepo {
                 .param("gun", gun).query(Randevu.class).list();
     }
 
-    /** Saati geçmiş ama tedavisi kaydedilmemiş randevular */
-    public List<Randevu> kaydiEksikler(int doktorId) {
-        return jdbc.sql("""
-                        SELECT * FROM v_randevu
-                         WHERE doktor_id = ? AND durum = 'PLANLANDI' AND bitis < LOCALTIMESTAMP
-                         ORDER BY baslangic LIMIT 20""")
-                .param(doktorId).query(Randevu.class).list();
-    }
-
     public List<Randevu> hastanin(int hastaId) {
         return jdbc.sql("SELECT * FROM v_randevu WHERE hasta_id = ? ORDER BY baslangic DESC LIMIT 50")
                 .param(hastaId).query(Randevu.class).list();

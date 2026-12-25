@@ -19,12 +19,14 @@ import org.springframework.web.bind.annotation.*;
 public class PanelController {
     private final RandevuDepo randevular;
     private final DoktorDepo doktorlar;
-    private final FaturaDepo faturalar;
+    private final PlanDepo planlar;
+    private final SeansDepo seanslar;
 
-    public PanelController(RandevuDepo randevular, DoktorDepo doktorlar, FaturaDepo faturalar) {
+    public PanelController(RandevuDepo randevular, DoktorDepo doktorlar, PlanDepo planlar, SeansDepo seanslar) {
         this.randevular = randevular;
         this.doktorlar = doktorlar;
-        this.faturalar = faturalar;
+        this.planlar = planlar;
+        this.seanslar = seanslar;
     }
 
     /** Çizelgede bir randevunun yeri; birim, saat 09:00'dan itibaren dakikadır. */
@@ -47,7 +49,7 @@ public class PanelController {
                 .filter(r -> !"IPTAL".equals(r.durum()))
                 .map(r -> new Kutu(r, r.baslangic().getHour() * 60 + r.baslangic().getMinute() - 540, r.sureDk()))
                 .collect(Collectors.groupingBy(k -> k.r().doktorId()));
-        // Pasif doktor, yalnızca o gün randevusu varsa sütun alır.
+        // Pasif hekim, yalnızca o gün randevusu varsa sütun alır.
         List<Doktor> sutunlar = doktorlar.hepsi().stream()
                 .filter(d -> d.aktif() || kutular.containsKey(d.doktorId()))
                 .filter(d -> !oturum.doktorMu() || d.doktorId().equals(oturum.getDoktorId())).toList();
@@ -60,11 +62,12 @@ public class PanelController {
         m.addAttribute("kutular", kutular);
         m.addAttribute("toplam", liste.size());
         m.addAttribute("sayilar", liste.stream().collect(Collectors.groupingBy(Randevu::durum, Collectors.counting())));
+        m.addAttribute("onayBekleyenler", planlar.onayBekleyenler(oturum.doktorMu() ? oturum.getDoktorId() : null));
         if (oturum.doktorMu()) {
-            m.addAttribute("eksikler", randevular.kaydiEksikler(oturum.getDoktorId()));
+            m.addAttribute("eksikler", seanslar.kapatilmamislar(oturum.getDoktorId()));
         } else {
-            m.addAttribute("gecikenler", faturalar.vadesiGecenler(6));
-            m.addAttribute("gecikenToplam", faturalar.vadesiGecenToplam());
+            m.addAttribute("borclular", planlar.borclular(6));
+            m.addAttribute("borcToplami", planlar.borcToplami());
         }
         return "panel";
     }

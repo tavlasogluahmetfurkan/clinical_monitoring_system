@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tedavi planlarım', ~{::main})}">
+<body>
+<main>
+  <h1>Tedavi planlarım</h1>
+  <p class="bos" th:if="${#lists.isEmpty(planlar)}">Henüz tedavi planınız yok. Muayene için randevu alabilirsiniz.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(planlar)}"><table>
+    <thead><tr><th>Başlangıç</th><th>Tanı</th><th>Hekim</th><th>Durum</th><th>Yapılan</th><th class="sayi">Tutar</th><th class="sayi">Borç</th><th></th></tr></thead>
+    <tbody><tr th:each="p : ${planlar}">
+      <td th:text="${@bicim.tarih(p.baslangic())}"></td><td th:text="${p.tani()}"></td><td th:text="${p.doktor()}"></td>
+      <td><span th:replace="~{parca :: durum(${p.durum()})}"></span></td>
+      <td><span class="ilerleme-sayi" th:text="${p.yapilanKalem()} + ' / ' + ${p.kalemSayisi()}"></span><span class="ilerleme"><i th:style="'width:' + ${p.ilerleme()} + '%'"></i></span></td>
+      <td class="sayi" th:text="${@bicim.para(p.toplam())}"></td>
+      <td class="sayi" th:text="${p.borc().signum() > 0 ? @bicim.para(p.borc()) : ''}"></td>
+      <td class="islem"><a th:href="@{/benim/planlar/{id}(id=${p.planId()})}" th:text="${p.teklif() ? 'İncele ve onayla' : 'Aç'}"></a></td>
+    </tr></tbody>
+  </table></div>
+</main>
+</body>
+</html>

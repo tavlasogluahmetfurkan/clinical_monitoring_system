@@ -4,33 +4,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${baslik} + ' | Klinik'">Klinik</title>
+  <title th:text="${baslik} + ' | Diş Kliniği'">Diş Kliniği</title>
   <link rel="stylesheet" th:href="@{/css/klinik.css}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5a43'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5a43'/%3E%3Cpath d='M10 7c-3 0-4 3-4 6 0 4 2 6 3 10 .5 2 1 3 2 3s1.5-2 2-4 1-3 3-3 2.5 1 3 3 1 4 2 4 1.5-1 2-3c1-4 3-6 3-10 0-3-1-6-4-6-2 0-3 1-6 1s-4-1-6-1z' fill='white'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <div class="cerceve">
   <header class="yan">
-    <a class="marka" th:href="@{/}">Klinik</a>
+    <a class="marka" th:href="@{/}">Diş Kliniği</a>
     <nav aria-label="Ana menü" sec:authorize="hasRole('HASTA')">
       <a th:href="@{/benim}" th:aria-current="${yol == '/benim' ? 'page' : null}">Özet</a>
       <a th:href="@{/benim/randevular/yeni}" th:aria-current="${yol == '/benim/randevular/yeni' ? 'page' : null}">Randevu al</a>
       <a th:href="@{/benim/randevular}" th:aria-current="${yol == '/benim/randevular' ? 'page' : null}">Randevularım</a>
-      <a th:href="@{/benim/tedaviler}" th:aria-current="${#strings.startsWith(yol, '/benim/tedaviler') ? 'page' : null}">Tedavilerim</a>
-      <a th:href="@{/benim/faturalar}" th:aria-current="${#strings.startsWith(yol, '/benim/faturalar') ? 'page' : null}">Faturalarım</a>
+      <a th:href="@{/benim/planlar}" th:aria-current="${#strings.startsWith(yol, '/benim/planlar') ? 'page' : null}">Tedavi planlarım</a>
     </nav>
     <nav aria-label="Ana menü" sec:authorize="!hasRole('HASTA')">
       <a th:href="@{/}" th:aria-current="${yol == '/' ? 'page' : null}">Günlük çizelge</a>
       <a th:href="@{/randevular}" th:aria-current="${#strings.startsWith(yol, '/randevular') ? 'page' : null}">Randevular</a>
       <a th:href="@{/hastalar}" th:aria-current="${#strings.startsWith(yol, '/hastalar') ? 'page' : null}">Hastalar</a>
-      <a sec:authorize="hasAnyRole('ADMIN','SEKRETER')" th:href="@{/faturalar}" th:aria-current="${#strings.startsWith(yol, '/faturalar') ? 'page' : null}">Faturalar</a>
+      <a th:href="@{/planlar}" th:aria-current="${#strings.startsWith(yol, '/planlar') ? 'page' : null}">Tedavi planları</a>
       <th:block sec:authorize="hasRole('ADMIN')">
         <span class="menu-ayrac" role="separator"></span>
         <a th:href="@{/raporlar}" th:aria-current="${yol == '/raporlar' ? 'page' : null}">Raporlar</a>
         <a th:href="@{/sorgular}" th:aria-current="${yol == '/sorgular' ? 'page' : null}">Sorgular</a>
-        <a th:href="@{/doktorlar}" th:aria-current="${#strings.startsWith(yol, '/doktorlar') ? 'page' : null}">Doktorlar</a>
-        <a th:href="@{/islemler}" th:aria-current="${#strings.startsWith(yol, '/islemler') ? 'page' : null}">Fiyat listesi</a>
+        <a th:href="@{/hekimler}" th:aria-current="${#strings.startsWith(yol, '/hekimler') ? 'page' : null}">Hekimler</a>
+        <a th:href="@{/islemler}" th:aria-current="${#strings.startsWith(yol, '/islemler') ? 'page' : null}">Tedavi türleri</a>
         <a th:href="@{/tanimlar}" th:aria-current="${yol == '/tanimlar' ? 'page' : null}">Tanımlar</a>
         <a th:href="@{/kullanicilar}" th:aria-current="${#strings.startsWith(yol, '/kullanicilar') ? 'page' : null}">Kullanıcılar</a>
         <a th:href="@{/gunluk}" th:aria-current="${yol == '/gunluk' ? 'page' : null}">İşlem günlüğü</a>

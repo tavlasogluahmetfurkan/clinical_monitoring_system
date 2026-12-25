@@ -10,7 +10,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Fiyat listesi */
+/** Tedavi türleri ve fiyat listesi */
 @Controller
 @RequestMapping("/islemler")
 public class IslemController {
@@ -60,15 +60,15 @@ public class IslemController {
             m.addAttribute("hata", e.getMessage());
             return form(form, m);
         }
-        r.addFlashAttribute("mesaj", "İşlem kaydedildi.");
+        r.addFlashAttribute("mesaj", "Tedavi türü kaydedildi.");
         return "redirect:/islemler";
     }
 
     @PostMapping("/{id}/sil")
     public String sil(@PathVariable int id, RedirectAttributes r) {
         r.addFlashAttribute("mesaj", "SILINDI".equals(islemler.sil(id))
-                ? "İşlem silindi."
-                : "İşlem geçmiş tedavilerde kullanıldığı için silinmedi, kullanımdan kaldırıldı.");
+                ? "Tedavi türü silindi."
+                : "Tedavi türü planlarda kullanıldığı için silinmedi, kullanımdan kaldırıldı.");
         return "redirect:/islemler";
     }
 

@@ -1,7 +1,8 @@
 -- =====================================================================
 -- V6: HASTA ROLU
---   Hasta kendi hesabiyla girer; yalnizca kendi randevu, tedavi ve
---   faturalarini gorur, kendine randevu alir ve iptal eder.
+--   Hasta kendi hesabiyla girer; yalnizca kendi randevu, tedavi plani,
+--   dis semasi ve odemelerini gorur, kendine randevu alir ve iptal eder,
+--   hekimin onerdigi tedavi planini onaylar veya reddeder.
 --   Hangi hastanin verisinin donecegine Java degil veritabani karar verir:
 --   v_benim_* gorunumleri satirlari fn_aktif_hasta() ile suzer.
 --   Oturum bilgisi verilmezse bu gorunumler bos doner.
@@ -31,16 +32,14 @@ $$;
 CREATE VIEW v_benim_randevularim AS
 SELECT * FROM v_randevu WHERE hasta_id = fn_aktif_hasta();
 
-CREATE VIEW v_benim_tedavilerim AS
-SELECT t.tedavi_id, t.randevu_id, t.tani, t.notlar, t.tarih, r.hasta_id, r.hasta,
-       r.doktor_id, r.doktor, r.brans, f.fatura_id
-  FROM tedavi t
-  JOIN v_randevu r ON r.randevu_id = t.randevu_id
-  JOIN fatura f    ON f.tedavi_id = t.tedavi_id
- WHERE r.hasta_id = fn_aktif_hasta();
+CREATE VIEW v_benim_planlarim AS
+SELECT * FROM v_plan WHERE hasta_id = fn_aktif_hasta();
 
-CREATE VIEW v_benim_faturalarim AS
-SELECT * FROM v_fatura WHERE hasta_id = fn_aktif_hasta();
+CREATE VIEW v_benim_tedavilerim AS
+SELECT * FROM v_tedavi WHERE hasta_id = fn_aktif_hasta();
+
+CREATE VIEW v_benim_dislerim AS
+SELECT * FROM v_dis_durumu WHERE hasta_id = fn_aktif_hasta();
 
 -- TRIGGER: hasta hesabi ile rol her zaman tutarli -------------------------
 -- Hastaya yalnizca HASTA rolundeki hesap baglanir; hastaya bagli bir hesabin
@@ -171,6 +170,25 @@ BEGIN
 END;
 $$;
 
+-- Hasta, hekimin onerdigi plani kendi hesabindan onaylar veya reddeder.
+-- Plan numarasi disinda bir sey alinmaz; plan oturumdaki hastaya ait degilse bulunamaz.
+CREATE PROCEDURE sp_hasta_plan_karar(p_plan_id INTEGER, p_onay BOOLEAN)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_sonuc TEXT;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM tedavi_plani
+                    WHERE plan_id = p_plan_id AND hasta_id = fn_aktif_hasta() AND durum = 'TEKLIF') THEN
+        RAISE EXCEPTION 'Onayınızı bekleyen böyle bir plan yok.';
+    END IF;
+    IF p_onay THEN
+        CALL sp_plan_onayla(p_plan_id);
+    ELSE
+        CALL sp_plan_kapat(p_plan_id, v_sonuc);
+    END IF;
+END;
+$$;
+
 -- Var olan prosedurler: hasta hesaplari kullanici ekranindan yonetilmez,
 -- silinen hastanin hesabi da silinir.
 CREATE OR REPLACE PROCEDURE sp_kullanici_guncelle(
@@ -182,7 +200,7 @@ BEGIN
         RAISE EXCEPTION 'Hasta hesapları hastanın sayfasından yönetilir.';
     END IF;
     IF EXISTS (SELECT 1 FROM doktor WHERE kullanici_id = p_id) OR p_rol NOT IN ('ADMIN', 'SEKRETER') THEN
-        RAISE EXCEPTION 'Doktor hesapları Doktorlar sayfasından düzenlenir.';
+        RAISE EXCEPTION 'Hekim hesapları Hekimler sayfasından düzenlenir.';
     END IF;
     IF p_id = fn_aktif_kullanici() AND (NOT p_aktif OR p_rol <> 'ADMIN') THEN
         RAISE EXCEPTION 'Kendi yönetici yetkinizi kaldıramaz veya hesabınızı kapatamazsınız.';
@@ -205,7 +223,7 @@ BEGIN
         RAISE EXCEPTION 'Kendi hesabınızı silemezsiniz.';
     END IF;
     IF EXISTS (SELECT 1 FROM doktor WHERE kullanici_id = p_id) THEN
-        RAISE EXCEPTION 'Doktor hesapları Doktorlar sayfasından silinir.';
+        RAISE EXCEPTION 'Hekim hesapları Hekimler sayfasından silinir.';
     END IF;
     IF EXISTS (SELECT 1 FROM hasta WHERE kullanici_id = p_id) THEN
         RAISE EXCEPTION 'Hasta hesapları hastanın sayfasından kapatılır.';
@@ -223,7 +241,8 @@ BEGIN
                 WHERE hasta_id = p_id AND durum = 'PLANLANDI' AND baslangic > LOCALTIMESTAMP) THEN
         RAISE EXCEPTION 'Hastanın ileri tarihli randevusu var. Önce randevuyu iptal edin.';
     END IF;
-    IF EXISTS (SELECT 1 FROM randevu WHERE hasta_id = p_id) THEN
+    IF EXISTS (SELECT 1 FROM randevu WHERE hasta_id = p_id)
+       OR EXISTS (SELECT 1 FROM tedavi_plani WHERE hasta_id = p_id) THEN
         UPDATE hasta SET aktif = FALSE WHERE hasta_id = p_id;   -- arsivdeki hasta giris yapamaz
         p_sonuc := 'ARSIVLENDI';
     ELSE
@@ -235,7 +254,7 @@ END;
 $$;
 
 -- ORNEK HASTA HESABI: hasta / hasta123 --------------------------------
--- En cok randevusu olan aktif hastaya baglanir.
+-- Onay bekleyen plani olan, en cok randevusu olan aktif hastaya baglanir.
 DO $$
 DECLARE
     v_son_gunluk BIGINT := (SELECT COALESCE(MAX(gunluk_id), 0) FROM islem_gunlugu);
@@ -245,7 +264,9 @@ BEGIN
     SELECT h.hasta_id INTO v_hasta
       FROM hasta h JOIN randevu r ON r.hasta_id = h.hasta_id
      WHERE h.aktif AND h.kullanici_id IS NULL
-     GROUP BY h.hasta_id ORDER BY COUNT(*) DESC, h.hasta_id LIMIT 1;
+     GROUP BY h.hasta_id
+     ORDER BY EXISTS (SELECT 1 FROM tedavi_plani p WHERE p.hasta_id = h.hasta_id AND p.durum = 'TEKLIF') DESC,
+              COUNT(*) DESC, h.hasta_id LIMIT 1;
     IF v_hasta IS NOT NULL AND NOT EXISTS (SELECT 1 FROM kullanici WHERE kullanici_adi = 'hasta') THEN
         CALL sp_hasta_hesap_ac(v_hasta, 'hasta', crypt('hasta123', gen_salt('bf', 10)), v_id);
     END IF;

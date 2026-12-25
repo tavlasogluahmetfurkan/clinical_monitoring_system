@@ -17,6 +17,15 @@ public class IslemForm {
     @Digits(integer = 8, fraction = 2, message = "Ücret en fazla iki ondalıklı olabilir")
     private BigDecimal ucret;
 
+    @NotNull(message = "Ortalama süreyi girin") @Min(value = 5, message = "En az 5 dakika") @Max(value = 240, message = "En fazla 240 dakika")
+    private Integer sureDk = 30;
+
+    @NotNull(message = "Diş kuralını seçin") @Pattern(regexp = "YOK|DIS|CEKIM|EKSIK", message = "Diş kuralını seçin")
+    private String disKurali = "DIS";
+
+    @Size(max = 250, message = "En fazla 250 karakter")
+    private String aciklama;
+
     private boolean aktif = true;
 
     public static IslemForm of(Islem i) {
@@ -25,6 +34,9 @@ public class IslemForm {
         f.ad = i.ad();
         f.bransId = i.bransId();
         f.ucret = i.ucret();
+        f.sureDk = i.sureDk();
+        f.disKurali = i.disKurali();
+        f.aciklama = i.aciklama();
         f.aktif = i.aktif();
         return f;
     }

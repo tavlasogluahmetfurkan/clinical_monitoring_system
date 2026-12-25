@@ -24,13 +24,18 @@ public class GuvenlikAyarlari {
                 // Hasta yalnızca kendi sayfalarını görür; personel sayfalarının hiçbirine giremez.
                 .requestMatchers("/benim/**").hasRole("HASTA")
                 .requestMatchers("/", "/sifre").authenticated()
-                .requestMatchers("/doktorlar/**", "/islemler/**", "/kullanicilar/**", "/tanimlar/**",
+                .requestMatchers("/hekimler/**", "/islemler/**", "/kullanicilar/**", "/tanimlar/**",
                         "/raporlar/**", "/sorgular/**", "/gunluk/**").hasRole("ADMIN")
-                .requestMatchers("/faturalar/*/odemeler/*/iptal").hasRole("ADMIN")
-                .requestMatchers("/faturalar/**").hasAnyRole("ADMIN", "SEKRETER")
-                .requestMatchers(HttpMethod.GET, "/tedaviler/yeni").hasRole("DOKTOR")
-                .requestMatchers(HttpMethod.GET, "/tedaviler/**").hasAnyRole("ADMIN", "DOKTOR")
-                .requestMatchers("/tedaviler/**").hasRole("DOKTOR")
+                // Tedavi planı: hekim hazırlar; sekreter ve yönetici onay ve ödeme alır.
+                .requestMatchers("/planlar/*/odemeler/*/iptal").hasRole("ADMIN")
+                .requestMatchers("/planlar/*/odemeler", "/planlar/*/indirim").hasAnyRole("ADMIN", "SEKRETER")
+                .requestMatchers("/planlar/*/onayla").hasAnyRole("ADMIN", "SEKRETER", "DOKTOR")
+                .requestMatchers("/planlar/*/kapat").hasAnyRole("ADMIN", "DOKTOR")
+                .requestMatchers("/planlar/yeni").hasRole("DOKTOR")
+                .requestMatchers(HttpMethod.POST, "/planlar/**").hasRole("DOKTOR")
+                // Seans: randevunun hekimi çalışır, yönetici yalnızca görür.
+                .requestMatchers(HttpMethod.GET, "/seanslar/**").hasAnyRole("ADMIN", "DOKTOR")
+                .requestMatchers("/seanslar/**").hasRole("DOKTOR")
                 .requestMatchers("/hastalar/*/sil", "/hastalar/*/hesap/**").hasAnyRole("ADMIN", "SEKRETER")
                 .requestMatchers("/hastalar/yeni", "/hastalar/*/duzenle").hasAnyRole("ADMIN", "SEKRETER", "DOKTOR")
                 .requestMatchers(HttpMethod.POST, "/hastalar/**").hasAnyRole("ADMIN", "SEKRETER", "DOKTOR")

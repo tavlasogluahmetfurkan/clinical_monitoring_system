@@ -4,17 +4,24 @@
 <main>
   <div class="ust">
     <div><h1 th:text="'Merhaba, ' + ${h.ad()}"></h1>
-      <p class="ozet">Randevularınızı, tedavilerinizi ve faturalarınızı buradan takip edebilirsiniz.</p></div>
+      <p class="ozet">Randevularınızı, tedavi planlarınızı ve ödemelerinizi buradan takip edebilirsiniz.</p></div>
     <div class="ust-islem"><a class="dugme" th:href="@{/benim/randevular/yeni}">Randevu al</a></div>
   </div>
   <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+
+  <section class="bolum" th:unless="${#lists.isEmpty(onayBekleyenler)}">
+    <p class="bildirim uyari" th:each="p : ${onayBekleyenler}">
+      <span th:text="${p.doktor()}"></span> sizin için bir tedavi planı hazırladı: <strong th:text="${p.tani()}"></strong>,
+      <span th:text="${@bicim.para(p.toplam())}"></span>. <a th:href="@{/benim/planlar/{id}(id=${p.planId()})}">İnceleyin ve onaylayın</a>
+    </p>
+  </section>
 
   <div class="iki">
     <section class="bolum">
       <h2>Yaklaşan randevularınız</h2>
       <p class="bos" th:if="${#lists.isEmpty(yaklasanlar)}">Planlanmış randevunuz yok.</p>
       <div class="kaydir" th:unless="${#lists.isEmpty(yaklasanlar)}"><table>
-        <thead><tr><th>Tarih ve saat</th><th>Doktor</th><th></th></tr></thead>
+        <thead><tr><th>Tarih ve saat</th><th>Hekim</th><th></th></tr></thead>
         <tbody><tr th:each="r : ${yaklasanlar}">
           <td th:text="${@bicim.tarihSaat(r.baslangic())}"></td>
           <td><span th:text="${r.doktor()}"></span><br><small th:text="${r.brans()} + (${r.oda()} ? ', oda ' + ${r.oda()} : '')"></small></td>
@@ -25,16 +32,14 @@
 
     <section class="bolum">
       <h2>Ödemeleriniz</h2>
-      <p class="bos" th:if="${#lists.isEmpty(acikFaturalar)}">Ödenmemiş faturanız yok.</p>
-      <th:block th:unless="${#lists.isEmpty(acikFaturalar)}">
-        <p>Toplam kalan borcunuz <strong th:text="${@bicim.para(borc)}"></strong>. Ödemeyi klinik veznesinde yapabilirsiniz.</p>
+      <p class="bos" th:if="${#lists.isEmpty(borcluPlanlar)}">Ödenmemiş tedaviniz yok.</p>
+      <th:block th:unless="${#lists.isEmpty(borcluPlanlar)}">
+        <p>Yapılmış tedavilerden kalan borcunuz <strong th:text="${@bicim.para(borc)}"></strong>. Ödemeyi klinik veznesinde yapabilirsiniz.</p>
         <div class="kaydir"><table>
-          <thead><tr><th>Son ödeme</th><th>Durum</th><th class="sayi">Kalan</th><th></th></tr></thead>
-          <tbody><tr th:each="f : ${acikFaturalar}">
-            <td th:text="${@bicim.tarih(f.vade())}"></td>
-            <td><span th:replace="~{parca :: durum(${f.durum()})}"></span></td>
-            <td class="sayi" th:text="${@bicim.para(f.kalan())}"></td>
-            <td class="islem"><a th:href="@{/benim/faturalar/{id}(id=${f.faturaId()})}">Aç</a></td>
+          <thead><tr><th>Plan</th><th class="sayi">Borç</th><th></th></tr></thead>
+          <tbody><tr th:each="p : ${borcluPlanlar}">
+            <td th:text="${p.tani()}"></td><td class="sayi" th:text="${@bicim.para(p.borc())}"></td>
+            <td class="islem"><a th:href="@{/benim/planlar/{id}(id=${p.planId()})}">Aç</a></td>
           </tr></tbody>
         </table></div>
       </th:block>
@@ -42,12 +47,17 @@
   </div>
 
   <section class="bolum">
-    <h2>Son tedavileriniz</h2>
-    <p class="bos" th:if="${#lists.isEmpty(sonTedaviler)}">Henüz tedavi kaydınız yok.</p>
-    <div class="kaydir" th:unless="${#lists.isEmpty(sonTedaviler)}"><table>
-      <thead><tr><th>Tarih</th><th>Tanı</th><th>Doktor</th><th></th></tr></thead>
-      <tbody><tr th:each="t : ${sonTedaviler}"><td th:text="${@bicim.tarih(t.tarih())}"></td><td th:text="${t.tani()}"></td><td th:text="${t.doktor()}"></td>
-        <td class="islem"><a th:href="@{/benim/tedaviler/{id}(id=${t.tedaviId()})}">Aç</a></td></tr></tbody>
+    <h2>Dişleriniz</h2>
+    <figure th:replace="~{parca :: sema(${sema})}"></figure>
+  </section>
+
+  <section class="bolum" th:unless="${#lists.isEmpty(surenPlanlar)}">
+    <h2>Süren tedavileriniz</h2>
+    <div class="kaydir"><table>
+      <thead><tr><th>Plan</th><th>Hekim</th><th>Yapılan</th><th></th></tr></thead>
+      <tbody><tr th:each="p : ${surenPlanlar}"><td th:text="${p.tani()}"></td><td th:text="${p.doktor()}"></td>
+        <td><span class="ilerleme-sayi" th:text="${p.yapilanKalem()} + ' / ' + ${p.kalemSayisi()}"></span><span class="ilerleme"><i th:style="'width:' + ${p.ilerleme()} + '%'"></i></span></td>
+        <td class="islem"><a th:href="@{/benim/planlar/{id}(id=${p.planId()})}">Aç</a></td></tr></tbody>
     </table></div>
   </section>
 

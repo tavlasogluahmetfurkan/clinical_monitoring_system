@@ -1,19 +1,28 @@
 package com.klinik.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Tedavi kaydı; hasta ve doktor bilgisi randevudan gelir. */
+/** v_tedavi görünümünün bir satırı: plandaki bir iş (bir dişe bir işlem). */
 public record Tedavi(
         Integer tedaviId,
-        Integer randevuId,
-        String tani,
-        String notlar,
-        LocalDateTime tarih,
+        Integer planId,
         Integer hastaId,
-        String hasta,
-        Integer doktorId,
-        String doktor,
-        String brans,
-        Integer faturaId
+        String tani,
+        String planDurumu,
+        Integer planDoktorId,
+        Integer islemId,
+        String islem,
+        String disKurali,
+        Integer disNo,
+        BigDecimal ucret,
+        String durum,
+        Integer randevuId,
+        LocalDateTime yapilmaTarihi,
+        Integer yapanDoktorId,
+        String yapanDoktor
 ) {
+    public boolean planlandi() { return "PLANLANDI".equals(durum); }
+
+    public boolean yapildi() { return "YAPILDI".equals(durum); }
 }

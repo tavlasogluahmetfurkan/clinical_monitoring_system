@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.id == null ? 'İşlem ekle' : 'İşlemi düzenle'}, ~{::main})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa(${form.id == null ? 'Tedavi türü ekle' : 'Tedavi türünü düzenle'}, ~{::main})}">
 <body>
 <main class="dar">
-  <h1 th:text="${form.id == null ? 'İşlem ekle' : 'İşlemi düzenle'}"></h1>
+  <h1 th:text="${form.id == null ? 'Tedavi türü ekle' : 'Tedavi türünü düzenle'}"></h1>
   <form method="post" th:object="${form}" th:action="${form.id == null} ? @{/islemler} : @{/islemler/{id}(id=${form.id})}" novalidate>
-    <div th:replace="~{parca :: alan('İşlem adı', 'ad', 'text')}"></div>
-    <div class="alan"><label for="bransId">Branş</label><select th:field="*{bransId}"><option value="">Tüm branşlar</option><option th:each="b : ${branslar}" th:value="${b.id()}" th:text="${b.ad()}"></option></select></div>
+    <div th:replace="~{parca :: alan('Tedavi adı', 'ad', 'text')}"></div>
+    <div class="alan"><label for="bransId">Uzmanlık</label><select th:field="*{bransId}"><option value="">Bütün hekimler</option><option th:each="b : ${branslar}" th:value="${b.id()}" th:text="${b.ad()}"></option></select></div>
     <div class="alan"><label for="ucret">Ücret (₺)</label><input type="number" step="0.01" min="0.01" th:field="*{ucret}" th:errorclass="hatali"><small class="alan-hata" th:errors="*{ucret}"></small></div>
+    <div class="alan"><label for="sureDk">Ortalama süre (dakika)</label><input type="number" min="5" max="240" step="5" th:field="*{sureDk}" th:errorclass="hatali"><small class="alan-hata" th:errors="*{sureDk}"></small></div>
+    <fieldset class="alan"><legend class="etiket-bosluk">Diş kuralı</legend>
+      <div class="secimler" style="display:grid;gap:.4rem">
+        <label><input type="radio" th:field="*{disKurali}" value="YOK"> Diş seçilmez (muayene, röntgen, temizlik)</label>
+        <label><input type="radio" th:field="*{disKurali}" value="DIS"> Var olan bir dişe yapılır (dolgu, kanal, kuron)</label>
+        <label><input type="radio" th:field="*{disKurali}" value="CEKIM"> Dişi çeker; sonra o dişe işlem yapılamaz</label>
+        <label><input type="radio" th:field="*{disKurali}" value="EKSIK"> Eksik diş yerine yapılır (implant)</label>
+      </div>
+      <small>Tedavi türü bir planda kullanıldıktan sonra diş kuralı değiştirilemez.</small>
+      <small class="alan-hata" th:errors="*{disKurali}"></small></fieldset>
+    <div class="alan"><label for="aciklama">Açıklama (isteğe bağlı)</label><input th:field="*{aciklama}" th:errorclass="hatali"><small class="alan-hata" th:errors="*{aciklama}"></small></div>
     <label class="kutucuk" th:if="${form.id != null}"><input type="checkbox" th:field="*{aktif}"> Kullanımda</label>
-    <div class="form-alt"><button class="dugme">İşlemi kaydet</button><a class="dugme ikincil" th:href="@{/islemler}">Vazgeç</a></div>
+    <div class="form-alt"><button class="dugme">Kaydet</button><a class="dugme ikincil" th:href="@{/islemler}">Vazgeç</a></div>
   </form>
 </main>
 </body>
