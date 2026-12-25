@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Giriş | Klinik</title>
+  <title>Giriş | Diş Kliniği</title>
   <link rel="stylesheet" th:href="@{/css/klinik.css}">
 </head>
 <body class="giris">
 <main>
-  <h1>Klinik</h1>
-  <p>Randevu, tedavi ve ödeme takibi</p>
+  <h1>Diş Kliniği</h1>
+  <p>Randevu, tedavi planı ve ödeme takibi</p>
   <p class="bildirim kotu" role="alert" th:if="${param.hata}">Kullanıcı adı veya şifre yanlış ya da hesap kapalı.</p>
   <p class="bildirim iyi" role="status" th:if="${param.cikis}">Çıkış yaptınız.</p>
   <p class="bildirim iyi" role="status" th:if="${param.kayit}">Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.</p>

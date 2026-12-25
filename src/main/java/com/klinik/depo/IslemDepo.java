@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class IslemDepo {
     private static final String SORGU = """
-            SELECT i.islem_id, i.ad, i.brans_id, b.ad AS brans, i.ucret, i.aktif
+            SELECT i.islem_id, i.ad, i.brans_id, b.ad AS brans, i.ucret, i.sure_dk, i.dis_kurali, i.aciklama, i.aktif
               FROM islem i LEFT JOIN brans b ON b.brans_id = i.brans_id
             """;
     private final JdbcClient jdbc;
@@ -24,7 +24,7 @@ public class IslemDepo {
         return jdbc.sql(SORGU + " ORDER BY i.aktif DESC, b.ad NULLS FIRST, i.ad").query(Islem.class).list();
     }
 
-    /** Doktorun branşına ait ve bütün branşlara açık işlemler */
+    /** Hekimin uzmanlık alanına ait ve bütün hekimlere açık işlemler */
     public List<Islem> doktorIcin(int doktorId) {
         return jdbc.sql(SORGU + """
                          WHERE i.aktif AND (i.brans_id IS NULL
@@ -38,11 +38,13 @@ public class IslemDepo {
     }
 
     public void ekle(IslemForm f) {
-        vt.cagirDonen(Integer.class, "sp_islem_ekle", f.getAd(), f.getBransId(), f.getUcret());
+        vt.cagirDonen(Integer.class, "sp_islem_ekle", f.getAd(), f.getBransId(), f.getUcret(),
+                f.getSureDk(), f.getDisKurali(), f.getAciklama());
     }
 
     public void guncelle(int id, IslemForm f) {
-        vt.cagir("sp_islem_guncelle", id, f.getAd(), f.getBransId(), f.getUcret(), f.isAktif());
+        vt.cagir("sp_islem_guncelle", id, f.getAd(), f.getBransId(), f.getUcret(),
+                f.getSureDk(), f.getDisKurali(), f.getAciklama(), f.isAktif());
     }
 
     public String sil(int id) {

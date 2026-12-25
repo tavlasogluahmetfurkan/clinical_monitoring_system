@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Seans', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1 th:text="${h.tamAd()}"></h1>
+      <p class="ozet"><span th:text="${h.yas()} + ' yaşında. Seans ' + ${@bicim.tarihSaat(r.baslangic())} + ', ' + ${r.doktor()}"></span>.
+        <span th:replace="~{parca :: durum(${r.durum()})}"></span></p></div>
+    <div class="ust-islem">
+      <a class="dugme ikincil" th:href="@{/hastalar/{id}(id=${h.hastaId()})}">Hasta kartı</a>
+      <a class="dugme ikincil" th:if="${!#lists.isEmpty(recete)}" th:href="@{/seanslar/{id}/recete(id=${r.randevuId()})}">Reçeteyi yazdır</a>
+      <th:block th:if="${acik and #lists.isEmpty(yapilanlar)}">
+        <details th:replace="~{parca :: onay('Hasta gelmedi', 'Randevu gelmedi olarak işaretlensin mi?', @{/randevular/{id}/durum(id=${r.randevuId()})}, 'Evet, gelmedi', 'dugme ikincil', 'GELMEDI')}"></details>
+      </th:block>
+    </div>
+  </div>
+  <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+  <p th:replace="~{parca :: tibbiUyari(${h})}"></p>
+  <p th:if="${r.sikayet()}"><strong>Şikayeti:</strong> <span th:text="${r.sikayet()}"></span></p>
+
+  <section class="bolum">
+    <h2>Diş şeması</h2>
+    <figure th:replace="~{parca :: sema(${sema})}"></figure>
+  </section>
+
+  <section class="bolum">
+    <h2>Bu seansta yapılanlar</h2>
+    <p class="bos" th:if="${#lists.isEmpty(yapilanlar)}">Henüz işaretlenen tedavi yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(yapilanlar)}"><table>
+      <thead><tr><th>Diş</th><th>Tedavi</th><th>Plan</th><th class="sayi">Ücret</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${yapilanlar}">
+        <td th:text="${t.disNo() != null ? @bicim.dis(t.disNo()) : 'Bütün ağız'}"></td><td th:text="${t.islem()}"></td>
+        <td><a th:href="@{/planlar/{id}(id=${t.planId()},seans=${r.randevuId()})}" th:text="${t.tani()}"></a></td>
+        <td class="sayi" th:text="${@bicim.para(t.ucret())}"></td>
+        <td class="islem"><form th:if="${acik}" method="post" th:action="@{/seanslar/{id}/geri-al(id=${r.randevuId()})}">
+          <input type="hidden" name="tedaviId" th:value="${t.tedaviId()}"><button class="baglanti">Geri al</button></form></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+
+  <section class="bolum" th:if="${acik}">
+    <h2>Planlarda bekleyen tedaviler</h2>
+    <p class="bos" th:if="${#lists.isEmpty(bekleyenler)}">Hastanın onaylanmış planında bekleyen tedavi yok.</p>
+    <div class="kaydir" th:unless="${#lists.isEmpty(bekleyenler)}"><table>
+      <thead><tr><th>Diş</th><th>Tedavi</th><th>Plan</th><th class="sayi">Ücret</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${bekleyenler}">
+        <td th:text="${t.disNo() != null ? @bicim.dis(t.disNo()) : 'Bütün ağız'}"></td><td th:text="${t.islem()}"></td>
+        <td><a th:href="@{/planlar/{id}(id=${t.planId()},seans=${r.randevuId()})}" th:text="${t.tani()}"></a></td>
+        <td class="sayi" th:text="${@bicim.para(t.ucret())}"></td>
+        <td class="islem"><form method="post" th:action="@{/seanslar/{id}/yap(id=${r.randevuId()})}">
+          <input type="hidden" name="tedaviId" th:value="${t.tedaviId()}"><button class="dugme ikincil">Yapıldı</button></form></td>
+      </tr></tbody>
+    </table></div>
+
+    <details th:unless="${#lists.isEmpty(onayliPlanlar)}">
+      <summary>Planda olmayan bir tedavi yaptım</summary>
+      <form class="satir-form" method="post" th:action="@{/seanslar/{id}/islem(id=${r.randevuId()})}" style="margin-top:.75rem">
+        <div class="alan"><label for="planId">Plan</label>
+          <select id="planId" name="planId"><option th:each="p : ${onayliPlanlar}" th:value="${p.planId()}" th:text="${p.tani()}"></option></select></div>
+        <div class="alan"><label for="islemId">Tedavi</label>
+          <select id="islemId" name="islemId" required><option value="">Seçin</option>
+            <option th:each="i : ${islemler}" th:value="${i.islemId()}" th:text="${i.ad()} + ', ' + ${@bicim.para(i.ucret())}"></option></select></div>
+        <div class="alan"><label for="disNo">Diş</label><select th:replace="~{parca :: disSec('disNo')}"></select></div>
+        <button class="dugme ikincil">Ekle ve yapıldı işaretle</button>
+      </form>
+      <p class="ozet">Tedavi liste fiyatıyla plana eklenir ve tutar artar.</p>
+    </details>
+    <p class="ozet">
+      <th:block th:if="${#lists.isEmpty(onayliPlanlar)}">Tedavi yapabilmek için hastanın onaylanmış bir planı olmalı.</th:block>
+      İlk muayene veya yeni bir sorun için <a th:href="@{/planlar/yeni(hasta=${h.hastaId()},seans=${r.randevuId()})}">yeni tedavi planı hazırlayın</a>.
+    </p>
+  </section>
+
+  <section class="bolum" th:if="${!#lists.isEmpty(planlar)}">
+    <h2>Hastanın planları</h2>
+    <div class="kaydir"><table>
+      <thead><tr><th>Başlangıç</th><th>Tanı</th><th>Hekim</th><th>Durum</th><th>Yapılan</th><th></th></tr></thead>
+      <tbody><tr th:each="p : ${planlar}">
+        <td th:text="${@bicim.tarih(p.baslangic())}"></td><td th:text="${p.tani()}"></td><td th:text="${p.doktor()}"></td>
+        <td><span th:replace="~{parca :: durum(${p.durum()})}"></span></td>
+        <td><span class="ilerleme-sayi" th:text="${p.yapilanKalem()} + ' / ' + ${p.kalemSayisi()}"></span><span class="ilerleme"><i th:style="'width:' + ${p.ilerleme()} + '%'"></i></span></td>
+        <td class="islem"><a th:href="@{/planlar/{id}(id=${p.planId()},seans=${r.randevuId()})}">Aç</a></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+
+  <div class="iki">
+    <section class="bolum">
+      <h2>Seans notu</h2>
+      <form th:if="${hekimi}" method="post" th:action="@{/seanslar/{id}/not(id=${r.randevuId()})}" style="display:grid;gap:.75rem">
+        <label for="notlar" class="ozet">Yapılanlar, kullanılan anestezi, hastaya verilen öneriler. Hasta bu notu kendi sayfasında görür.</label>
+        <textarea id="notlar" name="notlar" rows="6" th:text="${r.notlar()}"></textarea>
+        <div class="form-alt">
+          <button class="dugme ikincil">Notu kaydet</button>
+          <button th:if="${acik}" class="dugme" th:formaction="@{/seanslar/{id}/kapat(id=${r.randevuId()})}">Notu kaydet ve seansı kapat</button>
+        </div>
+      </form>
+      <th:block th:unless="${hekimi}">
+        <p class="not-kutusu" th:if="${r.notlar()}" th:text="${r.notlar()}"></p>
+        <p class="bos" th:unless="${r.notlar()}">Not yazılmamış.</p>
+      </th:block>
+      <p class="ozet" th:if="${acik}">Seans kapatılınca randevu tamamlanır; yapılan tedaviler artık geri alınamaz.</p>
+    </section>
+
+    <section class="bolum">
+      <h2>Reçete</h2>
+      <p class="bos" th:if="${#lists.isEmpty(recete)}">İlaç yazılmadı.</p>
+      <table th:unless="${#lists.isEmpty(recete)}"><tbody><tr th:each="c : ${recete}">
+        <td><strong th:text="${c.ilac()}"></strong><br><small th:text="${c.doz()} + ', ' + ${c.kullanim()} + ', ' + ${c.gun()} + ' gün'"></small></td>
+        <td class="islem"><form th:if="${hekimi}" method="post" th:action="@{/seanslar/{id}/recete/{i}/sil(id=${r.randevuId()},i=${c.ilacId()})}"><button class="baglanti tehlike">Çıkar</button></form></td>
+      </tr></tbody></table>
+      <details th:if="${hekimi}">
+        <summary>İlaç yaz</summary>
+        <form method="post" th:action="@{/seanslar/{id}/recete(id=${r.randevuId()})}" style="display:grid;gap:.75rem;margin-top:.75rem">
+          <div class="alan"><label for="ilacId">İlaç</label>
+            <select id="ilacId" name="ilacId" required><option value="">Seçin</option><option th:each="i : ${ilaclar}" th:value="${i.id()}" th:text="${i.ad()}"></option></select></div>
+          <div class="satir-form">
+            <div class="alan"><label for="doz">Doz</label><input id="doz" name="doz" maxlength="60" placeholder="1 tablet" required></div>
+            <div class="alan kucuk"><label for="gun">Gün</label><input id="gun" name="gun" type="number" min="1" max="90" value="5" required></div>
+          </div>
+          <div class="alan"><label for="kullanim">Kullanım</label><input id="kullanim" name="kullanim" maxlength="160" placeholder="Günde 2 kez, tok karnına" required></div>
+          <div><button class="dugme ikincil">Reçeteye ekle</button></div>
+        </form>
+      </details>
+    </section>
+  </div>
+</main>
+</body>
+</html>

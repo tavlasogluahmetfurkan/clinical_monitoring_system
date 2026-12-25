@@ -2,12 +2,12 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Kullanıcılar', ~{::main})}">
 <body>
 <main>
-  <div class="ust"><div><h1>Kullanıcılar</h1><p class="ozet">Doktor hesapları <a th:href="@{/doktorlar}">Doktorlar</a> sayfasından yönetilir.</p></div><a class="dugme" th:href="@{/kullanicilar/yeni}">Kullanıcı ekle</a></div>
+  <div class="ust"><div><h1>Kullanıcılar</h1><p class="ozet">Hekim hesapları <a th:href="@{/hekimler}">Hekimler</a> sayfasından yönetilir.</p></div><a class="dugme" th:href="@{/kullanicilar/yeni}">Kullanıcı ekle</a></div>
   <div class="kaydir"><table>
     <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>E-posta</th><th>Rol</th><th>Hesap</th><th></th></tr></thead>
     <tbody><tr th:each="k : ${kullanicilar}" th:classappend="${k.aktif()} ? '' : 'pasif'"><td th:text="${k.ad()} + ' ' + ${k.soyad()}"></td><td th:text="${k.kullaniciAdi()}"></td><td th:text="${k.eposta()}"></td><td th:text="${k.rolAdi()}"></td><td th:text="${k.aktif()} ? 'Açık' : 'Kapalı'"></td>
       <td class="islem"><a th:href="@{/kullanicilar/{id}/duzenle(id=${k.kullaniciId()})}">Düzenle</a>
-        <details th:if="${k.kullaniciId() != oturum.kullaniciId}" th:replace="~{parca :: onay('Sil', 'Kullanıcı kalıcı olarak silinsin mi?', @{/kullanicilar/{id}/sil(id=${k.kullaniciId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></td></tr></tbody>
+        <th:block th:if="${k.kullaniciId() != oturum.kullaniciId}"><details th:replace="~{parca :: onay('Sil', 'Kullanıcı kalıcı olarak silinsin mi?', @{/kullanicilar/{id}/sil(id=${k.kullaniciId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></th:block></td></tr></tbody>
   </table></div>
 </main>
 </body>

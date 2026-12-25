@@ -41,6 +41,10 @@ public class HastaForm {
 
     private Integer ilPlaka;
     private String kanGrubu;
+
+    @Size(max = 1000, message = "En fazla 1000 karakter")
+    private String tibbiNotlar;
+
     private List<Integer> alerjiler = new ArrayList<>();
     private boolean aktif = true;
 
@@ -57,6 +61,7 @@ public class HastaForm {
         f.adres = h.adres();
         f.ilPlaka = h.ilPlaka();
         f.kanGrubu = h.kanGrubu();
+        f.tibbiNotlar = h.tibbiNotlar();
         f.alerjiler = alerjiler;
         f.aktif = h.aktif();
         return f;

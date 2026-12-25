@@ -17,7 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Hasta hesabıyla girenlerin sayfaları. Adreslerde hasta numarası yoktur; başka birinin
- * tedavi veya fatura numarası yazılırsa veritabanı satır döndürmez ve sayfa "bulunamadı" der.
+ * plan veya randevu numarası yazılırsa veritabanı satır döndürmez ve sayfa "bulunamadı" der.
  */
 @Controller
 @RequestMapping("/benim")
@@ -37,10 +37,12 @@ public class PortalController {
         m.addAttribute("h", portal.ben().orElseThrow(Bulunamadi::new));
         m.addAttribute("alerjiler", portal.alerjilerim());
         m.addAttribute("yaklasanlar", portal.yaklasanlar());
-        List<Fatura> faturalar = portal.faturalarim();
-        m.addAttribute("acikFaturalar", faturalar.stream().filter(f -> f.kalan().signum() > 0).toList());
-        m.addAttribute("borc", faturalar.stream().map(Fatura::kalan).reduce(BigDecimal.ZERO, BigDecimal::add));
-        m.addAttribute("sonTedaviler", portal.tedavilerim().stream().limit(3).toList());
+        m.addAttribute("sema", portal.disSemam());
+        List<Plan> planlar = portal.planlarim();
+        m.addAttribute("onayBekleyenler", planlar.stream().filter(Plan::teklif).toList());
+        m.addAttribute("borcluPlanlar", planlar.stream().filter(p -> p.borc().signum() > 0).toList());
+        m.addAttribute("borc", planlar.stream().map(Plan::borc).reduce(BigDecimal.ZERO, BigDecimal::add));
+        m.addAttribute("surenPlanlar", planlar.stream().filter(p -> "ONAYLANDI".equals(p.durum())).toList());
         return "benim/ozet";
     }
 
@@ -83,33 +85,41 @@ public class PortalController {
         return "redirect:/benim/randevular";
     }
 
-    @GetMapping("/tedaviler")
-    public String tedavilerim(Model m) {
-        m.addAttribute("tedaviler", portal.tedavilerim());
-        return "benim/tedaviler";
-    }
-
-    @GetMapping("/tedaviler/{id}")
-    public String tedavi(@PathVariable int id, Model m) {
-        m.addAttribute("t", portal.tedavi(id).orElseThrow(Bulunamadi::new));
-        m.addAttribute("kalemler", portal.tedaviKalemleri(id));
+    /** Tamamlanmış randevunun özeti: yapılan tedaviler, hekimin notu ve reçete. */
+    @GetMapping("/seanslar/{id}")
+    public String seans(@PathVariable int id, Model m) {
+        m.addAttribute("r", portal.seans(id).orElseThrow(Bulunamadi::new));
+        m.addAttribute("yapilanlar", portal.seanstaYapilanlar(id));
         m.addAttribute("recete", portal.recete(id));
-        return "benim/tedavi";
+        return "benim/seans";
     }
 
-    @GetMapping("/faturalar")
-    public String faturalarim(Model m) {
-        m.addAttribute("faturalar", portal.faturalarim());
-        return "benim/faturalar";
+    @GetMapping("/planlar")
+    public String planlarim(Model m) {
+        m.addAttribute("planlar", portal.planlarim());
+        return "benim/planlar";
     }
 
-    @GetMapping("/faturalar/{id}")
-    public String fatura(@PathVariable int id, Model m) {
-        Fatura f = portal.fatura(id).orElseThrow(Bulunamadi::new);
-        m.addAttribute("f", f);
-        m.addAttribute("kalemler", portal.tedaviKalemleri(f.tedaviId()));
+    @GetMapping("/planlar/{id}")
+    public String plan(@PathVariable int id, Model m) {
+        m.addAttribute("p", portal.plan(id).orElseThrow(Bulunamadi::new));
+        m.addAttribute("kalemler", portal.planKalemleri(id));
         m.addAttribute("odemeler", portal.odemeler(id));
-        return "benim/fatura";
+        return "benim/plan";
+    }
+
+    @PostMapping("/planlar/{id}/onayla")
+    public String planOnayla(@PathVariable int id, RedirectAttributes r) {
+        portal.planKarari(id, true);
+        r.addFlashAttribute("mesaj", "Planı onayladınız. Tedavi için randevu alabilirsiniz.");
+        return "redirect:/benim/planlar/" + id;
+    }
+
+    @PostMapping("/planlar/{id}/reddet")
+    public String planReddet(@PathVariable int id, RedirectAttributes r) {
+        portal.planKarari(id, false);
+        r.addFlashAttribute("mesaj", "Planı reddettiniz. Sorunuz varsa hekiminizle görüşebilirsiniz.");
+        return "redirect:/benim/planlar/" + id;
     }
 
     private String form(HastaRandevuForm form, Model m) {

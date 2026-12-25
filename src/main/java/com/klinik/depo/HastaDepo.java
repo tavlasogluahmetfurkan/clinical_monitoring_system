@@ -44,13 +44,13 @@ public class HastaDepo {
     public int ekle(HastaForm f) {
         return vt.cagirDonen(Integer.class, "sp_hasta_ekle", f.getTcNo(), f.getAd(), f.getSoyad(), f.getDogumTarihi(),
                 f.getCinsiyet(), f.getTelefon(), f.getEposta(), f.getAdres(), f.getIlPlaka(), f.getKanGrubu(),
-                dizi(f.getAlerjiler()));
+                f.getTibbiNotlar(), dizi(f.getAlerjiler()));
     }
 
     public void guncelle(int id, HastaForm f) {
         vt.cagir("sp_hasta_guncelle", id, f.getTcNo(), f.getAd(), f.getSoyad(), f.getDogumTarihi(),
                 f.getCinsiyet(), f.getTelefon(), f.getEposta(), f.getAdres(), f.getIlPlaka(), f.getKanGrubu(),
-                dizi(f.getAlerjiler()), f.isAktif());
+                f.getTibbiNotlar(), dizi(f.getAlerjiler()), f.isAktif());
     }
 
     /** @return SILINDI veya ARSIVLENDI */

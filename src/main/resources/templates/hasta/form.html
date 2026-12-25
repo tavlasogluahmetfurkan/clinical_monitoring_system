@@ -19,6 +19,10 @@
     <div class="alan"><label for="ilPlaka">İl</label>
       <select th:field="*{ilPlaka}"><option value="">Seçin</option><option th:each="i : ${iller}" th:value="${i.id()}" th:text="${i.ad()}"></option></select></div>
     <div th:replace="~{parca :: alan('Adres', 'adres', 'text')}"></div>
+    <div class="alan tam"><label for="tibbiNotlar">Tıbbi notlar</label>
+      <textarea th:field="*{tibbiNotlar}" rows="2" th:errorclass="hatali"></textarea>
+      <small>Hekimin işlemden önce bilmesi gerekenler: kalp hastalığı, kan sulandırıcı ilaç, diyabet, gebelik gibi.</small>
+      <small class="alan-hata" th:errors="*{tibbiNotlar}"></small></div>
     <fieldset class="tam"><legend>Alerjiler</legend>
       <div class="secimler"><label th:each="a : ${alerjiler}"><input type="checkbox" name="alerjiler" th:value="${a.id()}" th:checked="${form.alerjiler != null and form.alerjiler.contains(a.id())}"> <span th:text="${a.ad()}"></span></label></div></fieldset>
     <label class="kutucuk tam" th:if="${form.hastaId != null}"><input type="checkbox" th:field="*{aktif}"> Aktif hasta (işaret kalkarsa arşive taşınır)</label>

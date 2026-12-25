@@ -14,7 +14,7 @@
         <option th:each="h : ${hastaSecenekleri}" th:value="${h.id()}" th:text="${h.ad()}"></option>
       </select>
       <small class="alan-hata" th:errors="*{hastaId}"></small></div>
-    <div class="alan"><label for="doktorId">Doktor</label>
+    <div class="alan"><label for="doktorId">Hekim</label>
       <select th:field="*{doktorId}" th:errorclass="hatali"><option value="">Seçin</option><option th:each="d : ${doktorlar}" th:value="${d.doktorId()}" th:text="${d.tamAd()} + ', ' + ${d.brans()}"></option></select>
       <small class="alan-hata" th:errors="*{doktorId}"></small></div>
     <div class="alan"><label for="sureDk">Süre</label>
@@ -22,15 +22,15 @@
     <div th:replace="~{parca :: alan('Tarih', 'tarih', 'date')}"></div>
     <div class="alan"><span class="etiket-bosluk" aria-hidden="true">&nbsp;</span>
       <button class="dugme ikincil" name="adim" value="saatler">Boş saatleri göster</button>
-      <small>Doktor, tarih veya süreyi değiştirince yeniden basın.</small></div>
+      <small>Hekim, tarih veya süreyi değiştirince yeniden basın.</small></div>
     <div class="alan"><label for="saat">Saat</label>
       <select id="saat" name="saat" th:classappend="${#fields.hasErrors('saat')} ? 'hatali'">
-        <option value="" th:text="${!saatlerHazir} ? 'Önce doktor ve tarih seçin' : (${#lists.isEmpty(saatler)} ? 'Boş saat yok' : 'Saat seçin')"></option>
+        <option value="" th:text="${!saatlerHazir} ? 'Önce hekim ve tarih seçin' : (${#lists.isEmpty(saatler)} ? 'Boş saat yok' : 'Saat seçin')"></option>
         <option th:each="s : ${saatler}" th:value="${@bicim.saat(s)}" th:text="${@bicim.saat(s)}" th:selected="${s == form.saat}"></option>
       </select>
       <small class="alan-hata" th:errors="*{saat}"></small>
       <small th:if="${saatlerHazir and !#lists.isEmpty(saatler)}" th:text="${#lists.size(saatler)} + ' uygun başlangıç saati'"></small>
-      <small th:if="${saatlerHazir and #lists.isEmpty(saatler)}">Başka bir gün veya doktor deneyin.</small></div>
+      <small th:if="${saatlerHazir and #lists.isEmpty(saatler)}">Başka bir gün veya hekim deneyin.</small></div>
     <div class="alan tam"><label for="sikayet">Şikayet (isteğe bağlı)</label><textarea th:field="*{sikayet}" rows="3" maxlength="500"></textarea><small class="alan-hata" th:errors="*{sikayet}"></small></div>
     <div class="form-alt tam"><button class="dugme" th:text="${form.randevuId == null ? 'Randevu ver' : 'Randevuyu kaydet'}"></button><a class="dugme ikincil" th:href="@{/}">Vazgeç</a></div>
   </form>

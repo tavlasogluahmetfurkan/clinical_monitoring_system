@@ -9,6 +9,7 @@ public record DoktorPerformansi(
         Long randevu,
         Long tamamlanan,
         Long gelmeyen,
-        BigDecimal faturalanan
+        Long islem,
+        BigDecimal yapilan
 ) {
 }

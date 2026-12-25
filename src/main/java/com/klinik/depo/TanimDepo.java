@@ -5,13 +5,13 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Yalnızca addan oluşan küçük tanım tabloları: branş, ilaç, alerji. */
+/** Yalnızca addan oluşan küçük tanım tabloları: uzmanlık alanı, ilaç, alerji. */
 @Repository
 public class TanimDepo {
 
     /** Tablo adları yalnızca bu listeden gelir; kullanıcı girdisi SQL'e eklenmez. */
     public enum Tur {
-        BRANS("brans", "Branşlar"), ILAC("ilac", "İlaçlar"), ALERJI("alerji", "Alerjiler");
+        BRANS("brans", "Uzmanlık alanları"), ILAC("ilac", "İlaçlar"), ALERJI("alerji", "Alerjiler");
 
         final String tablo;
         public final String baslik;

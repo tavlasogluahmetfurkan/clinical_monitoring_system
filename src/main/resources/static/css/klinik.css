@@ -185,3 +185,33 @@ summary { cursor: pointer; font-weight: 600; color: var(--cam); }
   .yan, .ekran, .bildirim, .atla { display: none !important; }
   .cerceve { display: block; } .govde { padding: 0; } .iki { grid-template-columns: 1fr; }
 }
+
+/* Diş şeması (FDI). Hastanın sağı solda; orta çizgi iki yarımı ayırır. */
+.sema { margin: 0; display: grid; gap: .35rem; max-width: 44rem; }
+.sema-satir { display: grid; grid-template-columns: 7.5rem auto auto; align-items: center; }
+.sema-satir:nth-child(2):not(:last-of-type) { margin-bottom: .25rem; }
+.sema-ad { color: var(--soluk); font-size: .88rem; }
+.sema-yarim { display: flex; gap: 3px; padding: 0 .4rem; }
+.sema-yarim.sag { justify-content: flex-end; border-right: 2px solid var(--murekkep); }
+.dis { display: inline-grid; place-items: center; width: 2.05rem; height: 2.3rem; border: 1px solid #b8c7be; border-radius: 6px 6px 9px 9px;
+  background: #fff; font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--soluk); cursor: default; }
+.dis.TEDAVILI { background: var(--bilgi-z); border-color: var(--bilgi); color: var(--bilgi); font-weight: 700; }
+.dis.CEKILDI { background: repeating-linear-gradient(135deg, #fff 0 4px, #e5e9e7 4px 6px); border-style: dashed; color: #8a9891; text-decoration: line-through; }
+.dis.PROTEZ { background: var(--uyari-z); border-color: var(--uyari); color: var(--uyari); font-weight: 700; }
+.dis.planli { outline: 2px dashed var(--kotu); outline-offset: 1px; }
+.sema-anahtar { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .88rem; color: var(--soluk); }
+.sema-anahtar span { display: inline-flex; align-items: center; gap: .4rem; }
+.sema-anahtar .dis { width: .95rem; height: 1.05rem; border-radius: 3px; }
+.sema-yon { margin-left: auto; font-style: italic; }
+
+/* Plan ilerlemesi ve seans */
+.ilerleme { display: block; width: 7rem; height: .45rem; background: #e3eae6; border-radius: 3px; overflow: hidden; margin-top: .3rem; }
+.ilerleme i { display: block; height: 100%; background: var(--iyi); }
+.ilerleme-sayi { font-size: .85rem; color: var(--soluk); }
+tr.iptal td { color: var(--soluk); text-decoration: line-through; }
+tr.iptal td.islem, tr.iptal td:has(.durum) { text-decoration: none; }
+.toplamlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; margin: 0; }
+.toplamlar div { background: var(--duvar-acik); padding: .7rem 1rem; border-radius: 4px; }
+.toplamlar dt { color: var(--soluk); font-size: .9rem; } .toplamlar dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.toplamlar .vurgu { background: var(--kotu-z); color: var(--kotu); }
+.not-kutusu { white-space: pre-line; background: var(--duvar-acik); padding: .8rem 1rem; border-radius: 4px; margin: 0; }

@@ -2,11 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Reçete', ~{::main})}">
 <body>
 <main>
-  <div class="ust"><h1>Reçete</h1><div class="ust-islem ekran"><span class="ozet">Yazdırmak için Ctrl+P</span><a class="dugme ikincil" th:href="@{/tedaviler/{id}(id=${t.tedaviId()})}">Tedaviye dön</a></div></div>
+  <div class="ust"><h1>Reçete</h1><div class="ust-islem ekran"><span class="ozet">Yazdırmak için Ctrl+P</span><a class="dugme ikincil" th:href="@{/seanslar/{id}(id=${r.randevuId()})}">Seansa dön</a></div></div>
   <dl class="kunye">
     <div><dt>Hasta</dt><dd th:text="${h.tamAd()}"></dd></div><div><dt>T.C. kimlik no</dt><dd th:text="${h.tcNo()}"></dd></div>
-    <div><dt>Doğum tarihi</dt><dd th:text="${@bicim.tarih(h.dogumTarihi())}"></dd></div><div><dt>Tarih</dt><dd th:text="${@bicim.tarih(t.tarih())}"></dd></div>
-    <div><dt>Doktor</dt><dd th:text="${t.doktor()} + ', ' + ${t.brans()}"></dd></div><div><dt>Tanı</dt><dd th:text="${t.tani()}"></dd></div>
+    <div><dt>Doğum tarihi</dt><dd th:text="${@bicim.tarih(h.dogumTarihi())}"></dd></div><div><dt>Tarih</dt><dd th:text="${@bicim.tarih(r.baslangic())}"></dd></div>
+    <div><dt>Hekim</dt><dd th:text="${r.doktor()} + ', ' + ${r.brans()}"></dd></div>
   </dl>
   <table><thead><tr><th>İlaç</th><th>Doz</th><th>Kullanım</th><th class="sayi">Gün</th></tr></thead>
     <tbody><tr th:each="c : ${recete}"><td th:text="${c.ilac()}"></td><td th:text="${c.doz()}"></td><td th:text="${c.kullanim()}"></td><td class="sayi" th:text="${c.gun()}"></td></tr></tbody></table>

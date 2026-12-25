@@ -1,9 +1,10 @@
 -- =====================================================================
 -- V1: TABLOLAR (3. normal form)
---   1NF: Tekrarlayan gruplar ayri tabloda (hasta_alerji, tedavi_islem, recete)
+--   1NF: Tekrarlayan gruplar ayri tabloda (hasta_alerji, tedavi, recete)
 --   2NF: Bilesik anahtarli tablolarda kismi bagimlilik yok
 --   3NF: Gecisli bagimlilik yok (il, brans, rol ayri tablolarda;
---        fatura toplami ve odeme durumu saklanmaz, v_fatura ile hesaplanir)
+--        plan toplami, odenen ve kalan borc saklanmaz, v_plan ile hesaplanir;
+--        odemenin hastasi saklanmaz, plandan bulunur)
 -- =====================================================================
 
 CREATE TABLE rol (
@@ -25,12 +26,13 @@ CREATE TABLE kullanici (
     kayit_tarihi   TIMESTAMP    NOT NULL DEFAULT LOCALTIMESTAMP
 );
 
+-- Dis hekimligi uzmanlik alanlari (ortodonti, endodonti, ...)
 CREATE TABLE brans (
     brans_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     ad        VARCHAR(80) NOT NULL CONSTRAINT uq_brans_ad UNIQUE
 );
 
--- Doktorun adi ve e-postasi kullanici tablosundadir, burada tekrar edilmez.
+-- Dis hekimi. Adi ve e-postasi kullanici tablosundadir, burada tekrar edilmez.
 CREATE TABLE doktor (
     doktor_id     INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     kullanici_id  INTEGER     NOT NULL UNIQUE REFERENCES kullanici ON DELETE CASCADE,
@@ -57,6 +59,8 @@ CREATE TABLE hasta (
     adres         VARCHAR(250),
     il_plaka      SMALLINT    REFERENCES il,
     kan_grubu     VARCHAR(3)  CHECK (kan_grubu IN ('A+','A-','B+','B-','AB+','AB-','0+','0-')),
+    -- Sistemik hastaliklar, kullandigi ilaclar, gebelik: anestezi ve cekim oncesi okunur
+    tibbi_notlar  VARCHAR(1000),
     aktif         BOOLEAN     NOT NULL DEFAULT TRUE,
     kayit_tarihi  TIMESTAMP   NOT NULL DEFAULT LOCALTIMESTAMP
 );
@@ -73,13 +77,21 @@ CREATE TABLE hasta_alerji (
     PRIMARY KEY (hasta_id, alerji_id)
 );
 
--- Klinigin fiyat listesi
+-- Tedavi turu: klinigin fiyat listesi.
+-- dis_kurali, islemin hangi dise yapilabilecegini soyler:
+--   YOK   : dis numarasi almaz (muayene, dis tasi temizligi, beyazlatma)
+--   DIS   : agizda bulunan bir dise yapilir (dolgu, kanal tedavisi, kuron)
+--   CEKIM : disi ceker; cekilen dise artik DIS veya CEKIM islemi yapilamaz
+--   EKSIK : eksik dis yerine yapilir (implant)
 CREATE TABLE islem (
-    islem_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    ad        VARCHAR(120)  NOT NULL CONSTRAINT uq_islem_ad UNIQUE,
-    brans_id  INTEGER       REFERENCES brans,          -- NULL: tum branslar
-    ucret     NUMERIC(10,2) NOT NULL CHECK (ucret > 0),
-    aktif     BOOLEAN       NOT NULL DEFAULT TRUE
+    islem_id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ad          VARCHAR(120)  NOT NULL CONSTRAINT uq_islem_ad UNIQUE,
+    brans_id    INTEGER       REFERENCES brans,          -- NULL: tum hekimler
+    ucret       NUMERIC(10,2) NOT NULL CHECK (ucret > 0),
+    sure_dk     SMALLINT      NOT NULL DEFAULT 30 CHECK (sure_dk BETWEEN 5 AND 240),
+    dis_kurali  VARCHAR(5)    NOT NULL DEFAULT 'DIS' CHECK (dis_kurali IN ('YOK', 'DIS', 'CEKIM', 'EKSIK')),
+    aciklama    VARCHAR(250),
+    aktif       BOOLEAN       NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE randevu (
@@ -91,6 +103,7 @@ CREATE TABLE randevu (
     durum         VARCHAR(12) NOT NULL DEFAULT 'PLANLANDI'
                   CHECK (durum IN ('PLANLANDI', 'TAMAMLANDI', 'IPTAL', 'GELMEDI')),
     sikayet       VARCHAR(500),
+    notlar        TEXT,          -- hekimin seans notu
     olusturan_id  INTEGER     REFERENCES kullanici ON DELETE SET NULL,
     kayit_tarihi  TIMESTAMP   NOT NULL DEFAULT LOCALTIMESTAMP
 );
@@ -98,60 +111,80 @@ CREATE INDEX ix_randevu_doktor ON randevu (doktor_id, baslangic);
 CREATE INDEX ix_randevu_hasta  ON randevu (hasta_id, baslangic);
 CREATE INDEX ix_randevu_zaman  ON randevu (baslangic);
 
--- Hasta ve doktor randevudan bulunur, burada tekrar edilmez.
-CREATE TABLE tedavi (
-    tedavi_id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    randevu_id  INTEGER      NOT NULL CONSTRAINT uq_tedavi_randevu UNIQUE REFERENCES randevu,
-    tani        VARCHAR(250) NOT NULL,
-    notlar      TEXT,
-    tarih       TIMESTAMP    NOT NULL DEFAULT LOCALTIMESTAMP
+-- Tedavi plani: hekimin hasta icin hazirladigi, birden cok seansa yayilan is listesi.
+-- Toplam tutar, odenen ve kalan borc saklanmaz; v_plan hesaplar.
+CREATE TABLE tedavi_plani (
+    plan_id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    hasta_id       INTEGER      NOT NULL REFERENCES hasta,
+    doktor_id      INTEGER      NOT NULL REFERENCES doktor,     -- plandan sorumlu hekim
+    tani           VARCHAR(250) NOT NULL,
+    notlar         TEXT,
+    durum          VARCHAR(10)  NOT NULL DEFAULT 'TEKLIF'
+                   CHECK (durum IN ('TEKLIF', 'ONAYLANDI', 'TAMAMLANDI', 'IPTAL')),
+    baslangic      DATE         NOT NULL DEFAULT CURRENT_DATE,
+    bitis          DATE,                                        -- son islemin yapildigi gun
+    indirim_orani  NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (indirim_orani BETWEEN 0 AND 100),
+    kayit_tarihi   TIMESTAMP    NOT NULL DEFAULT LOCALTIMESTAMP,
+    CHECK (bitis IS NULL OR bitis >= baslangic),
+    CHECK ((durum = 'TAMAMLANDI') = (bitis IS NOT NULL))
 );
+CREATE INDEX ix_plan_hasta  ON tedavi_plani (hasta_id);
+CREATE INDEX ix_plan_doktor ON tedavi_plani (doktor_id);
 
--- birim_fiyat, islemin yapildigi gunku fiyattir. Fiyat listesi sonradan
--- degisse de eski faturalar degismemelidir; bu yuzden tekrar sayilmaz.
-CREATE TABLE tedavi_islem (
-    tedavi_id    INTEGER       NOT NULL REFERENCES tedavi ON DELETE CASCADE,
-    islem_id     INTEGER       NOT NULL REFERENCES islem,
-    adet         SMALLINT      NOT NULL DEFAULT 1 CHECK (adet BETWEEN 1 AND 99),
-    birim_fiyat  NUMERIC(10,2) NOT NULL CHECK (birim_fiyat >= 0),
-    PRIMARY KEY (tedavi_id, islem_id)
+-- FDI dis numaralama: ilk rakam ceyrek (1-4 kalici, 5-8 sut disi), ikinci rakam dis
+-- (kalici dislerde 1-8, sut dislerinde 1-5). Ornek: 36 = sol alt birinci buyuk azi.
+CREATE FUNCTION fn_dis_gecerli(p_dis INTEGER) RETURNS BOOLEAN
+LANGUAGE sql IMMUTABLE AS $$
+    SELECT (p_dis / 10 BETWEEN 1 AND 4 AND p_dis % 10 BETWEEN 1 AND 8)
+        OR (p_dis / 10 BETWEEN 5 AND 8 AND p_dis % 10 BETWEEN 1 AND 5);
+$$;
+
+-- Tedavi: plandaki tek bir is kalemi (bir dise bir islem).
+-- ucret, planlandigi gunku fiyattir. Fiyat listesi sonradan degisse de
+-- onaylanmis planlar degismemelidir; bu yuzden tekrar sayilmaz.
+CREATE TABLE tedavi (
+    tedavi_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    plan_id         INTEGER       NOT NULL REFERENCES tedavi_plani ON DELETE CASCADE,
+    islem_id        INTEGER       NOT NULL REFERENCES islem,
+    dis_no          SMALLINT      CONSTRAINT ck_tedavi_dis CHECK (fn_dis_gecerli(dis_no)),
+    ucret           NUMERIC(10,2) NOT NULL CHECK (ucret >= 0),
+    durum           VARCHAR(10)   NOT NULL DEFAULT 'PLANLANDI'
+                    CHECK (durum IN ('PLANLANDI', 'YAPILDI', 'IPTAL')),
+    randevu_id      INTEGER       REFERENCES randevu,       -- yapildigi seans
+    yapilma_tarihi  TIMESTAMP,
+    CHECK ((durum = 'YAPILDI') = (randevu_id IS NOT NULL AND yapilma_tarihi IS NOT NULL))
 );
-CREATE INDEX ix_tedavi_islem_islem ON tedavi_islem (islem_id);
+CREATE INDEX ix_tedavi_plan    ON tedavi (plan_id);
+CREATE INDEX ix_tedavi_islem   ON tedavi (islem_id);
+CREATE INDEX ix_tedavi_randevu ON tedavi (randevu_id);
 
 CREATE TABLE ilac (
     ilac_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     ad       VARCHAR(120) NOT NULL CONSTRAINT uq_ilac_ad UNIQUE
 );
 
+-- Recete seansta yazilir.
 CREATE TABLE recete (
-    tedavi_id  INTEGER      NOT NULL REFERENCES tedavi ON DELETE CASCADE,
-    ilac_id    INTEGER      NOT NULL REFERENCES ilac,
-    doz        VARCHAR(60)  NOT NULL,
-    kullanim   VARCHAR(160) NOT NULL,
-    gun        SMALLINT     NOT NULL CHECK (gun BETWEEN 1 AND 365),
-    PRIMARY KEY (tedavi_id, ilac_id)
+    randevu_id  INTEGER      NOT NULL REFERENCES randevu ON DELETE CASCADE,
+    ilac_id     INTEGER      NOT NULL REFERENCES ilac,
+    doz         VARCHAR(60)  NOT NULL,
+    kullanim    VARCHAR(160) NOT NULL,
+    gun         SMALLINT     NOT NULL CHECK (gun BETWEEN 1 AND 365),
+    PRIMARY KEY (randevu_id, ilac_id)
 );
 
-CREATE TABLE fatura (
-    fatura_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    tedavi_id       INTEGER      NOT NULL UNIQUE REFERENCES tedavi,
-    tarih           DATE         NOT NULL DEFAULT CURRENT_DATE,
-    vade            DATE         NOT NULL,
-    indirim_orani   NUMERIC(5,2) NOT NULL DEFAULT 0 CHECK (indirim_orani BETWEEN 0 AND 100),
-    CHECK (vade >= tarih)
-);
-
+-- Odeme bir tedavi planina alinir; hasta plandan bulunur (3NF).
 CREATE TABLE odeme (
     odeme_id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    fatura_id     INTEGER       NOT NULL REFERENCES fatura,
+    plan_id       INTEGER       NOT NULL REFERENCES tedavi_plani,
     tutar         NUMERIC(10,2) NOT NULL CONSTRAINT ck_odeme_tutar CHECK (tutar > 0),
     yontem        VARCHAR(10)   NOT NULL CHECK (yontem IN ('NAKIT', 'KART', 'HAVALE')),
     tarih         TIMESTAMP     NOT NULL DEFAULT LOCALTIMESTAMP,
     aciklama      VARCHAR(200),
     kullanici_id  INTEGER       REFERENCES kullanici ON DELETE SET NULL
 );
-CREATE INDEX ix_odeme_fatura ON odeme (fatura_id);
-CREATE INDEX ix_odeme_tarih  ON odeme (tarih);
+CREATE INDEX ix_odeme_plan  ON odeme (plan_id);
+CREATE INDEX ix_odeme_tarih ON odeme (tarih);
 
 -- Denetim kaydi. Trigger doldurur, uygulama yalnizca okur.
 CREATE TABLE islem_gunlugu (

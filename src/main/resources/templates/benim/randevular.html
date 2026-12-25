@@ -8,12 +8,12 @@
   </div>
   <p class="bos" th:if="${#lists.isEmpty(randevular)}">Hiç randevunuz yok.</p>
   <div class="kaydir" th:unless="${#lists.isEmpty(randevular)}"><table>
-    <thead><tr><th>Tarih ve saat</th><th>Doktor</th><th>Branş</th><th>Durum</th><th></th></tr></thead>
+    <thead><tr><th>Tarih ve saat</th><th>Hekim</th><th>Uzmanlık</th><th>Durum</th><th></th></tr></thead>
     <tbody><tr th:each="r : ${randevular}">
       <td th:text="${@bicim.tarihSaat(r.baslangic())}"></td><td th:text="${r.doktor()}"></td><td th:text="${r.brans()}"></td>
       <td><span th:replace="~{parca :: durum(${r.durum()})}"></span></td>
       <td class="islem">
-        <a th:if="${r.tedaviId() != null}" th:href="@{/benim/tedaviler/{id}(id=${r.tedaviId()})}">Tedavi</a>
+        <a th:if="${r.durum() == 'TAMAMLANDI'}" th:href="@{/benim/seanslar/{id}(id=${r.randevuId()})}">Seans özeti</a>
         <th:block th:if="${r.hastaIptalEdebilir()}"><details th:replace="~{parca :: onay('İptal et', 'Bu randevu iptal edilsin mi?', @{/benim/randevular/{id}/iptal(id=${r.randevuId()})}, 'Evet, iptal et', 'baglanti tehlike', null)}"></details></th:block>
       </td>
     </tr></tbody>

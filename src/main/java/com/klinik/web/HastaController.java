@@ -19,17 +19,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class HastaController {
     private final HastaDepo hastalar;
     private final RandevuDepo randevular;
-    private final TedaviDepo tedaviler;
-    private final FaturaDepo faturalar;
+    private final PlanDepo planlar;
+    private final SeansDepo seanslar;
     private final TanimDepo tanimlar;
     private final PasswordEncoder sifreleyici;
 
-    public HastaController(HastaDepo hastalar, RandevuDepo randevular, TedaviDepo tedaviler,
-                           FaturaDepo faturalar, TanimDepo tanimlar, PasswordEncoder sifreleyici) {
+    public HastaController(HastaDepo hastalar, RandevuDepo randevular, PlanDepo planlar,
+                           SeansDepo seanslar, TanimDepo tanimlar, PasswordEncoder sifreleyici) {
         this.hastalar = hastalar;
         this.randevular = randevular;
-        this.tedaviler = tedaviler;
-        this.faturalar = faturalar;
+        this.planlar = planlar;
+        this.seanslar = seanslar;
         this.tanimlar = tanimlar;
         this.sifreleyici = sifreleyici;
     }
@@ -53,12 +53,13 @@ public class HastaController {
         m.addAttribute("h", hastalar.bul(id).orElseThrow(Bulunamadi::new));
         m.addAttribute("alerjiler", hastalar.alerjileri(id));
         m.addAttribute("randevular", randevular.hastanin(id));
-        // Tıbbi kayıtları sekreter, mali kayıtları doktor görmez.
-        if (!"SEKRETER".equals(oturum.getRol())) m.addAttribute("tedaviler", tedaviler.hastanin(id));
-        if (!oturum.doktorMu()) {
-            m.addAttribute("faturalar", faturalar.hastanin(id));
-            m.addAttribute("hesap", hastalar.hesabi(id).orElse(null));
+        m.addAttribute("planlar", planlar.hastanin(id));
+        // Diş şeması ve tedavi geçmişini sekreter, ödeme ayrıntısını hekim görmez.
+        if (!"SEKRETER".equals(oturum.getRol())) {
+            m.addAttribute("sema", seanslar.disSemasi(id));
+            m.addAttribute("yapilanlar", seanslar.yapilanlar(id));
         }
+        if (!oturum.doktorMu()) m.addAttribute("hesap", hastalar.hesabi(id).orElse(null));
         return "hasta/ayrinti";
     }
 
@@ -109,7 +110,7 @@ public class HastaController {
         return "redirect:/hastalar";
     }
 
-    /** Hastaya giriş hesabı açar; hasta kendi randevu, tedavi ve faturalarını görebilir. */
+    /** Hastaya giriş hesabı açar; hasta kendi randevu, tedavi planı ve ödemelerini görebilir. */
     @PostMapping("/{id}/hesap")
     public String hesapAc(@PathVariable int id, @RequestParam(required = false) String kullaniciAdi,
                           @RequestParam(required = false) String sifre, RedirectAttributes r) {

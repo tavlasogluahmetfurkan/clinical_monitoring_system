@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Tedavi planı', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1 th:text="${p.tani()}"></h1>
+      <p class="ozet"><span th:text="${p.doktor()} + ', ' + ${p.brans()} + '. Başlangıç ' + ${@bicim.tarih(p.baslangic())}"></span>.
+        <span th:replace="~{parca :: durum(${p.durum()})}"></span></p></div>
+    <a class="dugme ikincil" th:href="@{/benim/planlar}">Bütün planlarım</a>
+  </div>
+
+  <section class="bolum" th:if="${p.teklif()}">
+    <p class="bildirim uyari">Hekiminiz bu planı önerdi. Tedavilere başlanabilmesi için onayınız gerekiyor.
+      Onaylarsanız aşağıdaki tedaviler seanslarda yapılır ve toplam <strong th:text="${@bicim.para(p.toplam())}"></strong> ödenir. Sorunuz varsa önce hekiminizle görüşün.</p>
+    <div class="ust-islem">
+      <details th:replace="~{parca :: onay('Planı onaylıyorum', 'Plan ve tutarı onaylıyor musunuz?', @{/benim/planlar/{id}/onayla(id=${p.planId()})}, 'Evet, onaylıyorum', 'dugme', null)}"></details>
+      <details th:replace="~{parca :: onay('Reddet', 'Planı reddetmek istiyor musunuz? Plan iptal edilir.', @{/benim/planlar/{id}/reddet(id=${p.planId()})}, 'Evet, reddet', 'dugme ikincil', null)}"></details>
+    </div>
+  </section>
+
+  <dl class="toplamlar">
+    <div><dt th:text="${p.indirimOrani().signum() > 0} ? 'Tutar (indirimli)' : 'Tutar'"></dt><dd th:text="${@bicim.para(p.toplam())}"></dd></div>
+    <div><dt>Yapılan tedavi</dt><dd th:text="${@bicim.para(p.yapilan())}"></dd></div>
+    <div><dt>Ödediğiniz</dt><dd th:text="${@bicim.para(p.odenen())}"></dd></div>
+    <div th:classappend="${p.borc().signum() > 0} ? 'vurgu'"><dt>Borcunuz</dt><dd th:text="${@bicim.para(p.borc())}"></dd></div>
+  </dl>
+
+  <section class="bolum">
+    <h2>Tedaviler</h2>
+    <div class="kaydir"><table>
+      <thead><tr><th>Diş</th><th>Tedavi</th><th>Durum</th><th>Tarih</th><th class="sayi">Ücret</th></tr></thead>
+      <tbody><tr th:each="t : ${kalemler}" th:classappend="${t.durum() == 'IPTAL'} ? 'iptal'">
+        <td th:text="${t.disNo() != null ? @bicim.dis(t.disNo()) : 'Bütün ağız'}"></td><td th:text="${t.islem()}"></td>
+        <td><span th:replace="~{parca :: durum(${t.durum()})}"></span></td>
+        <td><a th:if="${t.yapildi()}" th:href="@{/benim/seanslar/{id}(id=${t.randevuId()})}" th:text="${@bicim.tarih(t.yapilmaTarihi())}"></a></td>
+        <td class="sayi" th:text="${@bicim.para(t.ucret())}"></td>
+      </tr></tbody>
+      <tfoot th:if="${p.indirimOrani().signum() > 0}">
+        <tr><td colspan="4">Ara toplam</td><td class="sayi" th:text="${@bicim.para(p.araToplam())}"></td></tr>
+        <tr><td colspan="4" th:text="'%' + ${#numbers.formatDecimal(p.indirimOrani(), 1, 'COMMA', 0, 'COMMA')} + ' indirimle'"></td><td class="sayi" th:text="${@bicim.para(p.toplam())}"></td></tr>
+      </tfoot>
+    </table></div>
+  </section>
+
+  <section class="bolum" th:if="${p.notlar()}">
+    <h2>Hekiminizin notu</h2>
+    <p class="not-kutusu" th:text="${p.notlar()}"></p>
+  </section>
+
+  <section class="bolum">
+    <h2>Ödemeleriniz</h2>
+    <p class="bos" th:if="${#lists.isEmpty(odemeler)}">Bu plan için ödeme yapılmadı.</p>
+    <table th:unless="${#lists.isEmpty(odemeler)}">
+      <thead><tr><th>Tarih</th><th>Yöntem</th><th class="sayi">Tutar</th></tr></thead>
+      <tbody><tr th:each="o : ${odemeler}"><td th:text="${@bicim.tarihSaat(o.tarih())}"></td><td th:text="${@bicim.etiket(o.yontem())}"></td><td class="sayi" th:text="${@bicim.para(o.tutar())}"></td></tr></tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

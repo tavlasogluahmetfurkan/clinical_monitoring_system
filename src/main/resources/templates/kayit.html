@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hesap oluştur | Klinik</title>
+  <title>Hesap oluştur | Diş Kliniği</title>
   <link rel="stylesheet" th:href="@{/css/klinik.css}">
 </head>
 <body class="giris">
 <main>
-  <h1>Klinik</h1>
+  <h1>Diş Kliniği</h1>
   <p>Hasta hesabı oluşturun. Klinikteki kaydınızla eşleştirmek için T.C. kimlik numaranızı ve doğum tarihinizi girin.</p>
   <p class="bildirim kotu" role="alert" th:if="${hata}" th:text="${hata}"></p>
   <form th:action="@{/kayit}" method="post" th:object="${form}" novalidate>

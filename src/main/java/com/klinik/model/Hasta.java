@@ -19,6 +19,7 @@ public record Hasta(
         Integer ilPlaka,
         String il,
         String kanGrubu,
+        String tibbiNotlar,
         boolean aktif,
         LocalDateTime kayitTarihi,
         BigDecimal borc

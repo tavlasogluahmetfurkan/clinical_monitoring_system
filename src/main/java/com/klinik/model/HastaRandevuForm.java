@@ -11,7 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 public class HastaRandevuForm {
     public static final int SURE_DK = 30;
 
-    @NotNull(message = "Doktor seçin")
+    @NotNull(message = "Hekim seçin")
     private Integer doktorId;
 
     @NotNull(message = "Tarih seçin")

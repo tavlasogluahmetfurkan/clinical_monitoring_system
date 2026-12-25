@@ -47,7 +47,7 @@ public class YonetimController {
 
     /** Grafiğin üst sınırı: en büyük değerden küçük olmayan, dörde bölünebilen yuvarlak sayı. */
     private static long eksenTavani(List<AylikGelir> aylik) {
-        double enBuyuk = aylik.stream().mapToDouble(a -> a.faturalanan().max(a.tahsilat()).doubleValue()).max().orElse(0);
+        double enBuyuk = aylik.stream().mapToDouble(a -> a.yapilan().max(a.tahsilat()).doubleValue()).max().orElse(0);
         long adim = 1000;
         while (true) {
             for (int kat : new int[]{1, 2, 4, 6, 8}) {
@@ -106,7 +106,7 @@ public class YonetimController {
     public String gunluk(@RequestParam(required = false) String tablo, @RequestParam(defaultValue = "0") int sayfa, Model m) {
         m.addAttribute("sayfa", raporlar.gunluk(tablo, sayfa));
         m.addAttribute("tablo", tablo);
-        m.addAttribute("tablolar", List.of("hasta", "randevu", "tedavi", "fatura", "odeme", "islem", "doktor", "kullanici"));
+        m.addAttribute("tablolar", List.of("hasta", "randevu", "tedavi_plani", "tedavi", "odeme", "islem", "doktor", "kullanici"));
         return "yonetim/gunluk";
     }
 }

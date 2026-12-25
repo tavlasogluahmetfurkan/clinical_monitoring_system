@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{duzen :: sayfa('Tedavi planları', ~{::main})}">
+<body>
+<main>
+  <div class="ust"><div><h1>Tedavi planları</h1>
+    <p class="ozet" sec:authorize="hasRole('DOKTOR')">Hazırladığınız planlar. Yeni plan hastanın sayfasından veya seans ekranından açılır.</p>
+    <p class="ozet" sec:authorize="!hasRole('DOKTOR')">Hekimlerin hazırladığı planlar; hastanın onayı ve ödemeler buradan alınır.</p></div></div>
+  <form class="suzgec" method="get" th:action="@{/planlar}">
+    <div class="alan genis"><label for="q">Hasta adı</label><input id="q" name="q" type="search" th:value="${q}"></div>
+    <div class="alan"><label for="durum">Durum</label>
+      <select id="durum" name="durum"><option value="">Hepsi</option>
+        <option value="ACIK" th:selected="${durum == 'ACIK'}">Açık planlar</option>
+        <option th:each="s : ${ {'TEKLIF','ONAYLANDI','TAMAMLANDI','IPTAL'} }" th:value="${s}" th:text="${@bicim.etiket(s)}" th:selected="${s == durum}"></option></select></div>
+    <div class="alan" sec:authorize="!hasRole('DOKTOR')"><label for="odeme">Ödeme</label>
+      <select id="odeme" name="odeme"><option value="">Hepsi</option>
+        <option th:each="s : ${ {'BORCLU','KISMI','BEKLIYOR','ODENDI'} }" th:value="${s}" th:text="${@bicim.etiket(s)}" th:selected="${s == odeme}"></option></select></div>
+    <button class="dugme ikincil">Listele</button>
+  </form>
+  <p class="bos" th:if="${#lists.isEmpty(sayfa.icerik())}">Bu süzgeçlere uyan plan yok.</p>
+  <div class="kaydir" th:unless="${#lists.isEmpty(sayfa.icerik())}"><table>
+    <thead><tr><th>Başlangıç</th><th>Hasta</th><th>Tanı</th><th sec:authorize="!hasRole('DOKTOR')">Hekim</th><th>Durum</th><th>Yapılan</th>
+      <th class="sayi">Tutar</th><th sec:authorize="!hasRole('DOKTOR')">Ödeme</th><th class="sayi" sec:authorize="!hasRole('DOKTOR')">Borç</th><th></th></tr></thead>
+    <tbody><tr th:each="p : ${sayfa.icerik()}">
+      <td th:text="${@bicim.tarih(p.baslangic())}"></td>
+      <td><a th:href="@{/hastalar/{id}(id=${p.hastaId()})}" th:text="${p.hasta()}"></a></td>
+      <td th:text="${p.tani()}"></td><td sec:authorize="!hasRole('DOKTOR')" th:text="${p.doktor()}"></td>
+      <td><span th:replace="~{parca :: durum(${p.durum()})}"></span></td>
+      <td><span class="ilerleme-sayi" th:text="${p.yapilanKalem()} + ' / ' + ${p.kalemSayisi()}"></span><span class="ilerleme"><i th:style="'width:' + ${p.ilerleme()} + '%'"></i></span></td>
+      <td class="sayi" th:text="${@bicim.para(p.toplam())}"></td>
+      <td sec:authorize="!hasRole('DOKTOR')"><span th:replace="~{parca :: durum(${p.odemeDurumu()})}"></span></td>
+      <td class="sayi" sec:authorize="!hasRole('DOKTOR')" th:text="${p.borc().signum() > 0 ? @bicim.para(p.borc()) : ''}"></td>
+      <td class="islem"><a th:href="@{/planlar/{id}(id=${p.planId()})}">Aç</a></td>
+    </tr></tbody>
+  </table></div>
+  <nav th:replace="~{parca :: gezinme(${sayfa}, @{/planlar(q=${q},durum=${durum},odeme=${odeme})} + '&')}"></nav>
+</main>
+</body>
+</html>

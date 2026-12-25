@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Yeni tedavi planı', ~{::main})}">
+<body>
+<main class="dar">
+  <h1>Yeni tedavi planı</h1>
+  <p class="ozet" th:text="${h.tamAd()} + ', ' + ${h.yas()} + ' yaşında'"></p>
+  <p th:replace="~{parca :: alerjiUyari(${alerjiler})}"></p>
+  <p th:replace="~{parca :: tibbiUyari(${h})}"></p>
+  <form method="post" th:object="${form}" th:action="@{/planlar}" novalidate>
+    <input type="hidden" name="hastaId" th:value="${h.hastaId()}">
+    <input type="hidden" name="seans" th:if="${seans != null}" th:value="${seans}">
+    <div class="alan"><label for="tani">Tanı</label><input th:field="*{tani}" maxlength="250" th:errorclass="hatali" placeholder="Örnek: 36 numaralı dişte derin çürük, 46 eksik">
+      <small class="alan-hata" th:errors="*{tani}"></small></div>
+    <div class="alan"><label for="notlar">Notlar (isteğe bağlı)</label><textarea th:field="*{notlar}" rows="4"></textarea>
+      <small>Muayene bulguları, röntgen yorumu, hastaya anlatılan seçenekler.</small><small class="alan-hata" th:errors="*{notlar}"></small></div>
+    <p class="ozet">Plan önce "onay bekliyor" durumunda açılır. Tedavileri ekleyin; hasta kabul edince plan onaylanır ve seanslarda yapılabilir.</p>
+    <div class="form-alt"><button class="dugme">Planı aç</button>
+      <a class="dugme ikincil" th:href="${seans != null} ? @{/seanslar/{id}(id=${seans})} : @{/hastalar/{id}(id=${h.hastaId()})}">Vazgeç</a></div>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Hekimler', ~{::main})}">
+<body>
+<main>
+  <div class="ust"><h1>Hekimler</h1><a class="dugme" th:href="@{/hekimler/yeni}">Hekim ekle</a></div>
+  <div class="kaydir"><table>
+    <thead><tr><th>Hekim</th><th>Uzmanlık</th><th>Oda</th><th>Telefon</th><th>Kullanıcı adı</th><th>Hesap</th><th></th></tr></thead>
+    <tbody><tr th:each="d : ${doktorlar}" th:classappend="${d.aktif()} ? '' : 'pasif'"><td th:text="${d.tamAd()}"></td><td th:text="${d.brans()}"></td><td th:text="${d.oda()}"></td><td th:text="${d.telefon()}"></td><td th:text="${d.kullaniciAdi()}"></td><td th:text="${d.aktif()} ? 'Açık' : 'Kapalı'"></td>
+      <td class="islem"><a th:href="@{/hekimler/{id}/duzenle(id=${d.doktorId()})}">Düzenle</a>
+        <th:block th:if="${d.aktif()}"><details th:replace="~{parca :: onay('Sil', 'Hekim silinsin mi? Geçmiş kaydı varsa silinmez, hesabı kapatılır.', @{/hekimler/{id}/sil(id=${d.doktorId()})}, 'Evet, sil', 'baglanti tehlike', null)}"></details></th:block></td></tr></tbody>
+  </table></div>
+</main>
+</body>
+</html>

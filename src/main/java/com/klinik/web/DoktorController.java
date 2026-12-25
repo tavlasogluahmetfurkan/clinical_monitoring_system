@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/doktorlar")
+@RequestMapping("/hekimler")
 public class DoktorController {
     private final DoktorDepo doktorlar;
     private final TanimDepo tanimlar;
@@ -28,7 +28,7 @@ public class DoktorController {
     @GetMapping
     public String liste(Model m) {
         m.addAttribute("doktorlar", doktorlar.hepsi());
-        return "yonetim/doktorlar";
+        return "yonetim/hekimler";
     }
 
     @GetMapping("/yeni")
@@ -65,22 +65,22 @@ public class DoktorController {
             m.addAttribute("hata", e.getMessage());
             return form(form, m);
         }
-        r.addFlashAttribute("mesaj", "Doktor kaydedildi.");
-        return "redirect:/doktorlar";
+        r.addFlashAttribute("mesaj", "Hekim kaydedildi.");
+        return "redirect:/hekimler";
     }
 
     @PostMapping("/{id}/sil")
     public String sil(@PathVariable int id, RedirectAttributes r) {
         r.addFlashAttribute("mesaj", "SILINDI".equals(doktorlar.sil(id))
-                ? "Doktor silindi."
-                : "Doktorun geçmiş kayıtları olduğu için silinmedi, hesabı kapatıldı.");
-        return "redirect:/doktorlar";
+                ? "Hekim silindi."
+                : "Hekimin geçmiş kayıtları olduğu için silinmedi, hesabı kapatıldı.");
+        return "redirect:/hekimler";
     }
 
     private String form(DoktorForm form, Model m) {
         m.addAttribute("form", form);
         m.addAttribute("branslar", tanimlar.hepsi(TanimDepo.Tur.BRANS));
-        m.addAttribute("unvanlar", List.of("Dr.", "Uzm. Dr.", "Op. Dr.", "Doç. Dr.", "Prof. Dr."));
-        return "yonetim/doktor-form";
+        m.addAttribute("unvanlar", List.of("Dt.", "Uzm. Dt.", "Dr. Dt.", "Doç. Dr.", "Prof. Dr."));
+        return "yonetim/hekim-form";
     }
 }

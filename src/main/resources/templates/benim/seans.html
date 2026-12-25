@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{duzen :: sayfa('Seans özeti', ~{::main})}">
+<body>
+<main>
+  <div class="ust">
+    <div><h1>Seans özeti</h1>
+      <p class="ozet" th:text="${@bicim.tarihSaat(r.baslangic())} + ', ' + ${r.doktor()}"></p></div>
+    <a class="dugme ikincil" th:href="@{/benim/randevular}">Randevularım</a>
+  </div>
+  <section class="bolum">
+    <h2>Yapılan tedaviler</h2>
+    <p class="bos" th:if="${#lists.isEmpty(yapilanlar)}">Bu seansta tedavi yapılmadı (muayene veya kontrol).</p>
+    <table th:unless="${#lists.isEmpty(yapilanlar)}">
+      <thead><tr><th>Diş</th><th>Tedavi</th><th></th></tr></thead>
+      <tbody><tr th:each="t : ${yapilanlar}"><td th:text="${t.disNo() != null ? @bicim.dis(t.disNo()) : 'Bütün ağız'}"></td><td th:text="${t.islem()}"></td>
+        <td class="islem"><a th:href="@{/benim/planlar/{id}(id=${t.planId()})}">Plan</a></td></tr></tbody>
+    </table>
+  </section>
+  <section class="bolum" th:if="${r.notlar()}">
+    <h2>Hekiminizin notu</h2>
+    <p class="not-kutusu" th:text="${r.notlar()}"></p>
+  </section>
+  <section class="bolum" th:unless="${#lists.isEmpty(recete)}">
+    <h2>Reçeteniz</h2>
+    <table><thead><tr><th>İlaç</th><th>Doz</th><th>Kullanım</th><th class="sayi">Gün</th></tr></thead>
+      <tbody><tr th:each="c : ${recete}"><td th:text="${c.ilac()}"></td><td th:text="${c.doz()}"></td><td th:text="${c.kullanim()}"></td><td class="sayi" th:text="${c.gun()}"></td></tr></tbody></table>
+  </section>
+</main>
+</body>
+</html>

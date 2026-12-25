@@ -75,8 +75,16 @@ public class Veritabani {
             case "P0001" -> new IsKuraliHatasi(m.getMessage());                    // RAISE EXCEPTION
             case "23505" -> new IsKuraliHatasi(tekrarMesaji(m.getConstraint()));   // UNIQUE
             case "23503" -> new IsKuraliHatasi("Bu kayıt başka kayıtlarda kullanılıyor, silinemez."); // FOREIGN KEY
-            case "23514" -> new IsKuraliHatasi("Girilen değerlerden biri izin verilen aralığın dışında."); // CHECK
+            case "23514" -> new IsKuraliHatasi(kisitMesaji(m.getConstraint()));     // CHECK
             default -> e;
+        };
+    }
+
+    private static String kisitMesaji(String kisit) {
+        return switch (String.valueOf(kisit)) {
+            case "ck_tedavi_dis" -> "Diş numarası geçerli değil. Kalıcı dişler 11-48, süt dişleri 51-85 arasındadır.";
+            case "ck_hasta_telefon", "ck_doktor_telefon" -> "Telefonu 0 ile başlayan 11 rakam olarak girin.";
+            default -> "Girilen değerlerden biri izin verilen aralığın dışında.";
         };
     }
 
@@ -84,7 +92,6 @@ public class Veritabani {
         return switch (String.valueOf(kisit)) {
             case "uq_hasta_tc" -> "Bu T.C. kimlik numarasıyla kayıtlı bir hasta var.";
             case "uq_kullanici_adi" -> "Bu kullanıcı adı alınmış. Başka bir ad seçin.";
-            case "uq_tedavi_randevu" -> "Bu randevu için tedavi zaten kaydedilmiş.";
             default -> "Aynı adla bir kayıt zaten var.";
         };
     }
