@@ -82,16 +82,16 @@ Bu hesaplar ve örnek kişiler uydurmadır. Uygulamayı gerçek kullanıma açma
 | Hasta kayıtları | Yalnızca kendi bilgilerini görür | Ekler, düzenler, siler | Bütün hastaları görür, ekler ve düzenler; silemez | Ekler, düzenler, siler |
 | Hasta hesabı açma ve kapatma | Kendi hesabını açar | Evet | Hayır | Evet |
 | Randevu | Kendine alır, iki saat öncesine kadar iptal eder | Herkese verir ve düzenler | Kendi randevusunu iptal eder veya "gelmedi" işaretler | Herkese verir ve düzenler |
-| Tedavi planı | Kendi planlarını görür, onaylar veya reddeder | Görür, hasta adına onay alır | Hazırlar, tedavi ekler ve çıkarır, kapatır | Görür, onay alır, kapatır |
-| Seans (yapılan tedavi, not, reçete) | Kendi seans özetini görür | Göremez | Kendi seansında kaydeder | Yalnızca görür |
+| Tedavi planı | Kendi planlarını görür, onaylar veya reddeder | Görür, hasta adına onay alır | Hazırlar, tedavi ekler ve çıkarır, hasta adına onay alır, kapatır; başka hekimin planını yalnızca görür | Görür, onay alır, kapatır |
+| Seans (yapılan tedavi, not, reçete) | Kendi seans özetini görür | Göremez | Kendi seansında kaydeder; başka hekimin seansını yalnızca görür | Yalnızca görür |
 | Diş şeması | Kendi dişlerini görür | Göremez | Görür | Görür |
-| Ödeme | Kendi ödemelerini ve borcunu görür | Ödeme alır, indirim yapar | Göremez | Ödeme alır, indirim yapar, ödeme iptal eder |
+| Ödeme | Kendi ödemelerini ve borcunu görür | Ödeme alır, indirim yapar | Ödeme kayıtlarını göremez; planda yalnızca ödenen toplamı görür | Ödeme alır, indirim yapar, ödeme iptal eder |
 | Raporlar, sorgular, hekimler, tedavi türleri, kullanıcılar, günlük | Hayır | Hayır | Hayır | Evet |
 
 Tipik akış:
 
 1. Sekreter hastayı kaydeder ve muayene randevusu verir.
-2. Hekim muayenede **tedavi planı** hazırlar: tanıyı yazar, yapılacak tedavileri dişleriyle ekler (örneğin 36 numaralı dişe kanal tedavisi, 46'ya implant). Plan "onay bekliyor" durumundadır.
+2. Hekim muayenede **tedavi planı** hazırlar: tanıyı yazar, yapılacak tedavileri dişleriyle ekler (örneğin 36 numaralı dişe kompozit dolgu, 46'ya çekim). Hekim, bütün hekimlere açık tedavilerle kendi uzmanlık alanının tedavilerini ekleyebilir; kanal tedavisi endodontistin, implant cerrahın planına yazılır. Plan "onay bekliyor" durumundadır.
 3. Hasta planı kendi sayfasından onaylar veya sekreter hastanın onayını alıp sisteme işler. Onaylanan plana ön ödeme alınabilir.
 4. Sonraki randevularda hekim **seans** ekranını açar, plandaki tedavilerden yaptıklarını "yapıldı" işaretler, not ve reçete yazar, seansı kapatır.
 5. Plandaki bütün tedaviler yapılınca plan kendiliğinden tamamlanır. Yapılmış ama ödenmemiş tutar borç olarak görünür; sekreter ödemeyi alır.
@@ -121,11 +121,18 @@ erDiagram
     randevu ||--o{ recete : ""
     ilac ||--o{ recete : ""
     tedavi_plani ||--o{ odeme : "ödenir"
+    kullanici |o--o{ randevu : "kaydeder"
+    kullanici |o--o{ odeme : "tahsil eder"
 ```
 
 `tedavi` planın bir kalemidir: bir dişe (FDI numarası, 11-48 kalıcı, 51-85 süt dişi) yapılacak bir işlem.
 Durumu `PLANLANDI`, `YAPILDI` veya `IPTAL` olur; yapıldığında hangi seansta (`randevu_id`) yapıldığı yazılır.
 Ödeme hastaya doğrudan değil plana bağlıdır; hasta plandan bulunur.
+
+Örnek diyagramdan iki bilinçli farkı var:
+
+- Örnekte ödeme hastaya bağlı, plana bağlanması isteğe bağlı (Payment PaysFor TreatmentPlan, 0..1). Burada her ödeme bir plana bağlıdır (1). Böylece "bu plan için ne kadar ödendi, ne kadar borç kaldı" hesaplanabilir. Hasta ayrıca ödemede tutulsaydı plandaki hastayla çelişebilirdi.
+- Randevuyu oluşturan hesap (sekreter, yönetici veya randevuyu kendisi alan hastanın hesabı) ve ödemeyi alan personel de `kullanici` tablosuna bağlanır. Bu sütunlar boş olabilir: kullanıcı silinince kayıt kalır, yalnızca bağlantı boşalır.
 
 İlişki kurulmayan tek tablo `islem_gunlugu`dur: kayıt silinse bile izi kalsın diye yabancı anahtar taşımaz.
 
