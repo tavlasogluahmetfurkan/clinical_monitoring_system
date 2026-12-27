@@ -187,6 +187,28 @@ src/main/resources
   db/migration/   tablolar, fonksiyonlar, trigger'lar, prosedürler, örnek veriler
   templates/      Thymeleaf sayfaları
   static/         stil ve yazı tipi (Atkinson Hyperlegible Next, SIL OFL lisansı)
+src/test/java/com/klinik
+  unit/          unit testleri
+  integration/   integration testleri
+  e2e/           end-to-end testleri
 ```
 
 `db/migration` altındaki dosyalar uygulandıktan sonra değiştirilmemeli. Değişiklik için yeni bir `V7__...sql` dosyası ekleyin.
+
+## Testler
+
+Testler `src/test/java/com/klinik` altında, üç klasörde. Hepsini çalıştırmak için:
+
+```powershell
+.\mvnw.cmd test
+```
+
+Integration ve E2E testleri `yerel.properties` içindeki veritabanını kullanır, yani önce `kurulum.ps1` çalışmış olmalı. Testler veritabanında iz bırakmaz: integration testleri her testin sonunda işlemi geri alır, E2E testi eklediği hastayı ve onun günlük kayıtlarını siler. Uygulama 8080'de açıkken de çalışırlar, çünkü E2E testi kendi sunucusunu boş bir portta başlatır.
+
+| Klasör | Ne dener | Sınıflar |
+|---|---|---|
+| `unit/` | Tek bir sınıfı tek başına dener; veritabanı ve sunucu gerekmez. | `FormatterTest` (para, tarih, diş adı), `FormValidationTest` (form alan kuralları), `AppointmentRuleTest` (hastanın randevu iptal kuralı) |
+| `integration/` | Java kodundan saklı yordamı çağırır; trigger ve kısıtların gerçek PostgreSQL'de çalıştığını gösterir. | `DatabaseRuleTest` (T.C. no, pazar günü, çakışan randevu, diş no, ödeme kuralları), `PatientPortalTest` (hasta başka hastanın verisini göremez) |
+| `e2e/` | Uygulamayı web sunucusu olarak başlatır, tarayıcı gibi giriş yapıp sayfaları açar. | `BrowserFlowTest` (giriş, yanlış şifre, rol yetkileri, hazır sorgu, formdan hasta ekleyip silme) |
+
+Tek bir klasörü çalıştırmak için, örneğin `.\mvnw.cmd test "-Dtest=com.klinik.unit.*Test"`. VS Code'da Testing panelinden de her test tek tek çalıştırılabilir.
